@@ -1,0 +1,6 @@
+{
+  "autoSaveInterval": 5,
+  "autoPullInterval": 5,
+  "autoPullOnBoot": true,
+  "autoPushInterval": 0
+}
