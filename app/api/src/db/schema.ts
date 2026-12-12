@@ -33,21 +33,28 @@ export const users = pgTable("users", {
   active: boolean("active").notNull().default(true),
 });
 
-export const sessions = pgTable("sessions", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  userId: uuid("user_id")
-    .notNull()
-    .references(() => users.id),
-  tokenHash: text("token_hash").notNull().unique(),
-  expiresAt: timestamp("expires_at", {
-    withTimezone: true,
-  }).notNull(),
-  createdAt: timestamp("created_at", {
-    withTimezone: true,
-  })
-    .notNull()
-    .defaultNow(),
-});
+export const sessions = pgTable(
+    "sessions", 
+    {
+        id: uuid("id").defaultRandom().primaryKey(),
+        userId: uuid("user_id")
+            .notNull()
+            .references(() => users.id),
+        tokenHash: text("token_hash").notNull().unique(),
+        expiresAt: timestamp("expires_at", {
+            withTimezone: true,
+        }).notNull(),
+        createdAt: timestamp("created_at", {
+            withTimezone: true,
+        })
+            .notNull()
+            .defaultNow(),
+    },
+    (table) => [
+    index("sessions_user_idx").on(table.userId),
+    index("sessions_expires_at_idx").on(table.expiresAt),
+    ],
+);
 
 export const salons = pgTable("salons", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -212,12 +219,16 @@ export const workingHours = pgTable(
     startTime: time("start_time").notNull(),
     endTime: time("end_time").notNull(),
   },
-  (table) => [
+    (table) => [
     check(
-      "working_hours_period_check",
-      sql`${table.endTime} > ${table.startTime}`,
+        "working_hours_period_check",
+        sql`${table.endTime} > ${table.startTime}`,
     ),
-  ],
+    index("working_hours_professional_day_idx").on(
+        table.professionalId,
+        table.dayOfWeek,
+    ),
+    ],
 );
 
 export const scheduleBlocks = pgTable(
@@ -241,12 +252,17 @@ export const scheduleBlocks = pgTable(
       withTimezone: true,
     }).notNull().defaultNow(),
   },
-  (table) => [
+    (table) => [
     check(
-      "schedule_block_period_check",
-      sql`${table.endAt} > ${table.startAt}`,
+        "schedule_block_period_check",
+        sql`${table.endAt} > ${table.startAt}`,
     ),
-  ],
+    index("schedule_blocks_professional_period_idx").on(
+        table.professionalId,
+        table.startAt,
+        table.endAt,
+    ),
+    ],
 );
 
 export const appointments = pgTable(
