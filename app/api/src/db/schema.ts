@@ -1,5 +1,26 @@
-import { boolean, pgTable, text, uuid, timestamp, integer, unique, primaryKey, time } from "drizzle-orm/pg-core";
-import { confirmationMode, membershipRole, customerStatus, dayOfWeek } from "./enums.js";
+import {
+  boolean,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  time,
+  timestamp,
+  unique,
+  uuid,
+  check,
+} from "drizzle-orm/pg-core";
+import {
+  actorType,
+  appointmentAction,
+  appointmentStatus,
+  confirmationMode,
+  customerStatus,
+  dayOfWeek,
+  membershipRole,
+} from "./enums.js";
+import { sql } from "drizzle-orm";
 
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -22,7 +43,9 @@ export const sessions = pgTable("sessions", {
   }).notNull(),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export const salons = pgTable("salons", {
@@ -36,7 +59,9 @@ export const salons = pgTable("salons", {
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export const salonSettings = pgTable("salon_settings", {
@@ -46,10 +71,8 @@ export const salonSettings = pgTable("salon_settings", {
   confirmationMode: confirmationMode("confirmation_mode")
     .notNull()
     .default("AUTOMATIC"),
-  cancellationNoticeMinutes: integer("cancellation_notice_minutes")
-    .notNull(),
-  slotIntervalMinutes: integer("slot_interval_minutes")
-    .notNull(),
+  cancellationNoticeMinutes: integer("cancellation_notice_minutes").notNull(),
+  slotIntervalMinutes: integer("slot_interval_minutes").notNull(),
 });
 
 export const salonMemberships = pgTable("salon_memberships", {
@@ -65,10 +88,14 @@ export const salonMemberships = pgTable("salon_memberships", {
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export const customers = pgTable(
@@ -84,14 +111,16 @@ export const customers = pgTable(
     status: customerStatus("status").notNull().default("ACTIVE"),
     createdAt: timestamp("created_at", {
       withTimezone: true,
-    }).notNull().defaultNow(),
+    })
+      .notNull()
+      .defaultNow(),
     updatedAt: timestamp("updated_at", {
       withTimezone: true,
-    }).notNull().defaultNow(),
+    })
+      .notNull()
+      .defaultNow(),
   },
-  (table) => [
-    unique().on(table.userId, table.salonId),
-  ],
+  (table) => [unique().on(table.userId, table.salonId)],
 );
 
 export const professionals = pgTable("professionals", {
@@ -104,10 +133,14 @@ export const professionals = pgTable("professionals", {
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export const services = pgTable("services", {
@@ -122,10 +155,14 @@ export const services = pgTable("services", {
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export const professionalServices = pgTable(
@@ -154,3 +191,98 @@ export const workingHours = pgTable("working_hours", {
   startTime: time("start_time").notNull(),
   endTime: time("end_time").notNull(),
 });
+
+export const scheduleBlocks = pgTable("schedule_blocks", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  professionalId: uuid("professional_id")
+    .notNull()
+    .references(() => professionals.id),
+  startAt: timestamp("start_at", {
+    withTimezone: true,
+  }).notNull(),
+  endAt: timestamp("end_at", {
+    withTimezone: true,
+  }).notNull(),
+  reason: text("reason"),
+  createdBy: uuid("created_by")
+    .notNull()
+    .references(() => users.id),
+  createdAt: timestamp("created_at", {
+    withTimezone: true,
+  })
+    .notNull()
+    .defaultNow(),
+});
+
+export const appointments = pgTable("appointments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  salonId: uuid("salon_id")
+    .notNull()
+    .references(() => salons.id),
+  customerId: uuid("customer_id")
+    .notNull()
+    .references(() => customers.id),
+  professionalId: uuid("professional_id")
+    .notNull()
+    .references(() => professionals.id),
+  serviceId: uuid("service_id")
+    .notNull()
+    .references(() => services.id),
+  startAt: timestamp("start_at", {
+    withTimezone: true,
+  }).notNull(),
+  endAt: timestamp("end_at", {
+    withTimezone: true,
+  }).notNull(),
+  price: integer("price").notNull(),
+  status: appointmentStatus("status").notNull(),
+  createdAt: timestamp("created_at", {
+    withTimezone: true,
+  })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", {
+    withTimezone: true,
+  })
+    .notNull()
+    .defaultNow(),
+});
+
+export const slotHolds = pgTable("slot_holds", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  professionalId: uuid("professional_id")
+    .notNull()
+    .references(() => professionals.id),
+  serviceId: uuid("service_id")
+    .notNull()
+    .references(() => services.id),
+  startAt: timestamp("start_at", {
+    withTimezone: true,
+  }).notNull(),
+  endAt: timestamp("end_at", {
+    withTimezone: true,
+  }).notNull(),
+  expiresAt: timestamp("expires_at", {
+    withTimezone: true,
+  }).notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+});
+
+export const appointmentHistory = pgTable("appointment_history", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  appointmentId: uuid("appointment_id")
+    .notNull()
+    .references(() => appointments.id),
+  action: appointmentAction("action").notNull(),
+  actorType: actorType("actor_type").notNull(),
+  userId: uuid("user_id").references(() => users.id),
+  previousData: jsonb("previous_data"),
+  newData: jsonb("new_data").notNull(),
+  createdAt: timestamp("created_at", {
+    withTimezone: true,
+  })
+    .notNull()
+    .defaultNow(),
+});
+
+export * from "./enums.js";
