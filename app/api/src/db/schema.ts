@@ -1,4 +1,5 @@
-import { boolean, pgTable, text, uuid, timestamp } from "drizzle-orm/pg-core";
+import { boolean, pgTable, text, uuid, timestamp, integer } from "drizzle-orm/pg-core";
+import { confirmationMode } from "./enums.js";
 
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -36,4 +37,17 @@ export const salons = pgTable("salons", {
   createdAt: timestamp("created_at", {
     withTimezone: true,
   }).notNull().defaultNow(),
+});
+
+export const salonSettings = pgTable("salon_settings", {
+  salonId: uuid("salon_id")
+    .primaryKey()
+    .references(() => salons.id),
+  confirmationMode: confirmationMode("confirmation_mode")
+    .notNull()
+    .default("AUTOMATIC"),
+  cancellationNoticeMinutes: integer("cancellation_notice_minutes")
+    .notNull(),
+  slotIntervalMinutes: integer("slot_interval_minutes")
+    .notNull(),
 });
