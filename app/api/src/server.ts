@@ -1,16 +1,20 @@
-import Fastify from "fastify";
-import { db } from "./db/index.js"
+import cors from "@fastify/cors";
 import { sql } from "drizzle-orm";
+import Fastify from "fastify";
+import { db } from "./db/index.js";
 
 const app = Fastify({ logger: true });
 
+await app.register(cors, {
+  origin: "http://localhost:3000",
+});
+
 app.get("/health", async () => ({ status: "ok" }));
 
-
 app.get("/db-health", async () => {
-    await db.execute(sql`SELECT 1`);
+  await db.execute(sql`SELECT 1`);
 
-    return { status: "ok" };
+  return { status: "ok" };
 });
 
 app.listen({ port: 3333 }).catch((error) => {
