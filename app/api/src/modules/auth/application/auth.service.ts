@@ -54,7 +54,7 @@ export const authService = {
       email.trim().toLowerCase(),
     );
 
-    if (!user || !user.active) {
+    if (!user?.active) {
       throw new Error("INVALID_CREDENTIALS");
     }
 

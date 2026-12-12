@@ -1,4 +1,4 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyError, FastifyInstance } from "fastify";
 import { authService } from "../application/auth.service.js";
 
 const registerSchema = {
@@ -28,6 +28,33 @@ const loginSchema = {
 };
 
 export async function authRoutes(app: FastifyInstance) {
+
+    app.setErrorHandler<FastifyError>((error, request, reply) => {
+        if (error.message === "EMAIL_ALREADY_EXISTS") {
+            return reply.code(409).send({
+            message: "E-mail já cadastrado.",
+            });
+        }
+
+        if (error.message === "INVALID_CREDENTIALS") {
+            return reply.code(401).send({
+            message: "E-mail ou senha inválidos.",
+            });
+        }
+
+        if (error.validation) {
+            return reply.code(400).send({
+            message: "Dados inválidos.",
+            });
+        }
+
+        request.log.error(error);
+
+        return reply.code(500).send({
+            message: "Erro interno do servidor.",
+        });
+    });
+    
   app.post<{
     Body: {
       name: string;

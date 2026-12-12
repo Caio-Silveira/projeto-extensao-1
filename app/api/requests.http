@@ -1,2 +1,28 @@
 
 GET http://localhost:3333/db-health
+
+### Cadastro
+POST http://localhost:3333/auth/register
+Content-Type: application/json
+
+{
+  "name": "Cliente Teste",
+  "email": "teste@example.com",
+  "phone": "11999999999",
+  "password": "Teste123456"
+}
+
+### Login
+POST http://localhost:3333/auth/login
+Content-Type: application/json
+
+{
+  "email": "teste@example.com",
+  "password": "Teste123456"
+}
+
+### Consultar sessão
+GET http://localhost:3333/auth/me
+
+### Logout
+POST http://localhost:3333/auth/logout
