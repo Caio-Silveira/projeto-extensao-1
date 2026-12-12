@@ -17,6 +17,10 @@ Base: [[Definição do produto]].
 | RN11 | Profissional pertence a um salão no MVP; administrador define serviços, jornada e permissões. Alterações de jornada não cancelam reservas automaticamente. Desativação preserva histórico e exige resolver reservas futuras por transferência ou cancelamento. |
 | RN12 | Administrador ou profissional responsável conclui atendimento após início; registrar ausência, autor e horário da alteração; preservar histórico. |
 
+[[Excalidraw/Reserva temporária e confirmação.excalidraw|Fluxograma de RN05 e RN06]]
+
 ## Ciclo de vida
+
+[[Excalidraw/Ciclo de vida do agendamento.excalidraw|Fluxograma]]
 
 Pendente → Confirmado → Concluído ou Não compareceu. Pendente/Confirmado podem ser cancelados. Confirmação automática inicia em Confirmado. Reserva temporária é conceito separado.

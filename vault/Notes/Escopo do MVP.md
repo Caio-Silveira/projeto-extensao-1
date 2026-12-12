@@ -4,6 +4,8 @@ Base: [[Definição do produto#Princípios]] e [[Definição do produto#Ambiente
 
 ## Jornada do cliente (aprovada)
 
+[[Excalidraw/Jornada do cliente.excalidraw|Fluxograma]]
+
 1. Escolher serviço.
 2. Escolher profissional.
 3. Escolher data e horário.
@@ -21,6 +23,8 @@ Base: [[Definição do produto#Princípios]] e [[Definição do produto#Ambiente
 [[Regras de negócio]] · [[Requisitos não funcionais]]
 
 ## Painel interno
+
+[[Excalidraw/Jornada administrativa.excalidraw|Fluxograma]]
 
 - Administrador: configurar salão, serviços, equipe e horários; publicar portal e gerenciar agenda.
 - Profissional: consultar própria agenda e registrar atendimento.

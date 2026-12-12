@@ -2,6 +2,8 @@
 
 ## Continuidade operacional
 
+[[Excalidraw/Continuidade operacional.excalidraw|Fluxograma]]
+
 Base: [[Definição do produto#Princípios]].
 
 - Backup automatizado do PostgreSQL.
