@@ -92,12 +92,14 @@ Convenções: identificadores e referências em UUID; instantes em UTC (PostgreS
 
 ## Pendências
 
-- [x] Definir entidades e atributos (14 estruturas).
-- [x] Definir enums e seus valores.
-- [x] Definir relacionamentos e cardinalidades.
-- [x] Construir DER.
-- [ ] Revisar DER visualmente e iniciar schemas Drizzle.
-- [ ] Definir agregados, Value Objects e limites de contexto conforme necessidade do MVP.
-- [ ] Detalhar comportamentos, regras e permissões.
+- Concluído: Definir entidades e atributos (14 estruturas).
+- Concluído: Definir enums e seus valores.
+- Concluído: Definir relacionamentos e cardinalidades.
+- Concluído: Construir DER.
+- Concluído: Revisar DER visualmente.
+
+Implementação e próximos passos: [[Implementação do banco de dados]].
+- Definir agregados, Value Objects e limites de contexto conforme necessidade do MVP.
+- Detalhar comportamentos, regras e permissões.
 
 Tipos de histórico JSON propostos para consolidação; nulabilidade dos campos de histórico a definir na modelagem física.

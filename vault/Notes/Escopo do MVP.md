@@ -35,4 +35,4 @@ Base: [[Definição do produto#Princípios]] e [[Definição do produto#Ambiente
 - Validar detalhes da jornada administrativa e priorização.
 - Priorizar funcionalidades conforme prazo.
 - Definir critérios de sucesso e recuperação.
-- Modelar entidades após aprovação do escopo.
+- Estrutura das entidades concluída: [[Modelagem do domínio]].
