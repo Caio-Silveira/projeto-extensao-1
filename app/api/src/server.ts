@@ -2,6 +2,7 @@ import cors from "@fastify/cors";
 import { sql } from "drizzle-orm";
 import Fastify from "fastify";
 import { db } from "./db/index.js";
+import cookie from "@fastify/cookie";
 
 const app = Fastify({ logger: true });
 
