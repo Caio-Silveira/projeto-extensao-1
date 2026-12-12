@@ -1,20 +1,22 @@
+import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import { sql } from "drizzle-orm";
 import Fastify from "fastify";
 import { db } from "./db/index.js";
-import cookie from "@fastify/cookie";
+import { authRoutes } from "./modules/auth/presentation/auth.routes.js";
 
 const app = Fastify({ logger: true });
 
 await app.register(cors, {
-  origin: [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-  ],
+  origin: ["http://localhost:3000", "http://127.0.0.1:3000"],
   credentials: true,
 });
 
 await app.register(cookie);
+
+await app.register(authRoutes, {
+  prefix: "/auth",
+});
 
 app.get("/health", async () => ({ status: "ok" }));
 

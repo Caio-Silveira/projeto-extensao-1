@@ -1,6 +1,32 @@
 import type { FastifyInstance } from "fastify";
 import { authService } from "../application/auth.service.js";
 
+const registerSchema = {
+  body: {
+    type: "object",
+    required: ["name", "email", "phone", "password"],
+    additionalProperties: false,
+    properties: {
+      name: { type: "string", minLength: 2, maxLength: 120 },
+      email: { type: "string", format: "email", maxLength: 254 },
+      phone: { type: "string", minLength: 10, maxLength: 20 },
+      password: { type: "string", minLength: 8, maxLength: 128 },
+    },
+  },
+};
+
+const loginSchema = {
+  body: {
+    type: "object",
+    required: ["email", "password"],
+    additionalProperties: false,
+    properties: {
+      email: { type: "string", format: "email", maxLength: 254 },
+      password: { type: "string", minLength: 1, maxLength: 128 },
+    },
+  },
+};
+
 export async function authRoutes(app: FastifyInstance) {
   app.post<{
     Body: {
@@ -9,7 +35,7 @@ export async function authRoutes(app: FastifyInstance) {
       phone: string;
       password: string;
     };
-  }>("/register", async (request, reply) => {
+  }>("/register", { schema: registerSchema }, async (request, reply) => {
     const session = await authService.register(request.body);
 
     return reply
@@ -29,7 +55,7 @@ export async function authRoutes(app: FastifyInstance) {
       email: string;
       password: string;
     };
-  }>("/login", async (request, reply) => {
+  }>("/login", { schema: loginSchema }, async (request, reply) => {
     const { email, password } = request.body;
     const session = await authService.login(email, password);
 
@@ -47,9 +73,7 @@ export async function authRoutes(app: FastifyInstance) {
   app.get("/me", async (request, reply) => {
     const token = request.cookies.session;
 
-    const userId = token
-      ? await authService.authenticate(token)
-      : null;
+    const userId = token ? await authService.authenticate(token) : null;
 
     if (!userId) {
       return reply.code(401).send({
@@ -67,9 +91,6 @@ export async function authRoutes(app: FastifyInstance) {
       await authService.logout(token);
     }
 
-    return reply
-      .clearCookie("session", { path: "/" })
-      .code(204)
-      .send();
+    return reply.clearCookie("session", { path: "/" }).code(204).send();
   });
 }

@@ -4,26 +4,20 @@ import { sessions, users } from "../../../db/schema.js";
 
 export const authRepository = {
   async findUserByEmail(email: string) {
-    const [user] = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, email));
+    const [user] = await db.select().from(users).where(eq(users.email, email));
 
     return user;
   },
 
-    async createUser(data: typeof users.$inferInsert) {
-    const [user] = await db
-        .insert(users)
-        .values(data)
-        .returning();
+  async createUser(data: typeof users.$inferInsert) {
+    const [user] = await db.insert(users).values(data).returning();
 
     if (!user) {
-        throw new Error("USER_CREATION_FAILED");
+      throw new Error("USER_CREATION_FAILED");
     }
 
     return user;
-    },
+  },
 
   async createSession(data: typeof sessions.$inferInsert) {
     await db.insert(sessions).values(data);
@@ -39,8 +33,6 @@ export const authRepository = {
   },
 
   async deleteSession(tokenHash: string) {
-    await db
-      .delete(sessions)
-      .where(eq(sessions.tokenHash, tokenHash));
+    await db.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
   },
 };
