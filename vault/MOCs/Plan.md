@@ -3,3 +3,5 @@
 - [[Pesquisa de mercado]]
 - [[Definição do produto]]
 - [[Escopo do MVP]]
+- [[Regras de negócio]]
+- [[Requisitos não funcionais]]

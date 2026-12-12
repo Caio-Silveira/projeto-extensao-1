@@ -18,11 +18,17 @@ Base: [[Definição do produto#Princípios]] e [[Definição do produto#Ambiente
 | Reserva e confirmação | Serviços e profissionais |
 | Cancelamento e reagendamento | Disponibilidade e sessões |
 
-Prevenir conflitos e isolar dados por salão. Definir backup, exportação offline, atendimento manual e conciliação após falha.
+[[Regras de negócio]] · [[Requisitos não funcionais]]
+
+## Painel interno
+
+- Administrador: configurar salão, serviços, equipe e horários; publicar portal e gerenciar agenda.
+- Profissional: consultar própria agenda e registrar atendimento.
+- Cadastro de profissional: perfil, serviços, jornada e permissões conforme [[Regras de negócio]].
 
 ## Pendências
 
-- Jornada administrativa e regras de negócio.
+- Validar detalhes da jornada administrativa e priorização.
 - Priorizar funcionalidades conforme prazo.
 - Definir critérios de sucesso e recuperação.
 - Modelar entidades após aprovação do escopo.
