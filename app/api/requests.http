@@ -1,3 +1,2 @@
-GET http://localhost:3333/health
 
-GET 
+GET http://localhost:3333/db-health
