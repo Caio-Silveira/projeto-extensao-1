@@ -10,7 +10,7 @@ Base: [[Definição do produto]].
 | RN04 | Antecedência mínima de cancelamento pelo cliente configurável; administrador isento. |
 | RN05 | Seleção do horário gera reserva temporária exclusiva de 5 min, sem renovação automática; expiração libera o período; conversão em agendamento atômica, sem sobreposição. |
 | RN06 | Disponibilidade calculada pela jornada, intervalos, bloqueios, duração, reservas temporárias válidas e agendamentos pendentes/confirmados. Inícios em intervalos configuráveis de 15, 30 ou 60 min. |
-| RN07 | Nome e telefone obrigatórios, e-mail opcional; identificação por telefone no salão; link seguro individual para consulta e cancelamento sem login. |
+| RN07 | Conta global obrigatória na finalização; seleção de serviço, profissional e horário antes da autenticação. Cliente autenticado consulta, cancela e reagenda suas próprias reservas conforme regras do salão. |
 | RN08 | Administrador gerencia o próprio salão; profissional consulta e conclui próprios atendimentos. Permissões adicionais individuais: bloquear, criar, reagendar e cancelar. Isolamento entre salões. |
 | RN09 | Reagendamento respeita antecedência de cancelamento; preservar horário original até garantir o novo. |
 | RN10 | Serviço tem nome, descrição, preço e duração padronizados pelo salão; relação muitos-para-muitos com profissionais. Preservar preço/duração históricos; desativação impede novas reservas. |

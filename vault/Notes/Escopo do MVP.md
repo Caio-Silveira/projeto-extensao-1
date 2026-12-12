@@ -8,8 +8,8 @@ Base: [[Definição do produto#Princípios]] e [[Definição do produto#Ambiente
 
 1. Escolher serviço.
 2. Escolher profissional.
-3. Escolher data e horário.
-4. Informar dados pessoais.
+3. Escolher data e horário (reserva temporária).
+4. Criar conta ou acessar conta existente.
 5. Confirmar agendamento.
 
 ## Funcionalidades propostas — detalhar

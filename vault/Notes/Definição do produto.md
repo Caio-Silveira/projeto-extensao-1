@@ -8,7 +8,7 @@ Base: [[Pesquisa de mercado]].
 
 ## Princípios
 
-- Acolhimento: escolher o atendimento antes de solicitar dados pessoais; sem conta obrigatória para clientes.
+- Acolhimento: escolher o atendimento antes de solicitar dados pessoais; autenticação obrigatória apenas na finalização, conforme [[Regras de negócio]].
 - Simplicidade: evitar autenticações repetidas, mantendo sessões seguras.
 - Confiabilidade: agenda consistente, backup e protocolo de emergência.
 

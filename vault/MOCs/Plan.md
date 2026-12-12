@@ -5,3 +5,4 @@
 - [[Escopo do MVP]]
 - [[Regras de negócio]]
 - [[Requisitos não funcionais]]
+- [[Modelagem do domínio]]
