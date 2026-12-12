@@ -1,2 +1,5 @@
 # Plan
-Identificar probleas e oportnidades de aa                                                                        nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn  nnnaelhoria;
+
+- [[Pesquisa de mercado]]
+- [[Definição do produto]]
+- [[Escopo do MVP]]
