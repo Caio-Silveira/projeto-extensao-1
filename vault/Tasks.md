@@ -2,7 +2,7 @@
 cssclasses:
   - tasks-grid
 ---
-
+    
 # Tasks
 
 ![[Components/Tasks/Pendentes]]
