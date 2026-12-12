@@ -1,17 +1,3 @@
-
-GET http://localhost:3333/db-health
-
-### Cadastro
-POST http://localhost:3333/auth/register
-Content-Type: application/json
-
-{
-  "name": "Cliente Teste",
-  "email": "teste@example.com",
-  "phone": "11999999999",
-  "password": "Teste123456"
-}
-
 ### Login
 POST http://localhost:3333/auth/login
 Content-Type: application/json
@@ -21,8 +7,31 @@ Content-Type: application/json
   "password": "Teste123456"
 }
 
-### Consultar sessão
-GET http://localhost:3333/auth/me
+### Criar salão
+POST http://localhost:3333/salons
+Content-Type: application/json
 
-### Logout
-POST http://localhost:3333/auth/logout
+{
+  "name": "Studio Müller",
+  "slug": "studio-muller",
+  "description": "Salão de beleza",
+  "phone": "11999999999",
+  "address": "São Paulo, SP",
+  "timezone": "America/Sao_Paulo"
+}
+
+### Consultar meu salão
+GET http://localhost:3333/salons/me
+
+### Alterar configurações
+PATCH http://localhost:3333/salons/settings
+Content-Type: application/json
+
+{
+  "confirmationMode": "AUTOMATIC",
+  "cancellationNoticeMinutes": 60,
+  "slotIntervalMinutes": 15
+}
+
+### Consultar salão publicamente
+GET http://localhost:3333/salons/studio-muller

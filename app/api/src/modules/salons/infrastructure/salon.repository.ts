@@ -1,21 +1,11 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "../../../db/index.js";
-import {
-  salonMemberships,
-  salons,
-  salonSettings,
-} from "../../../db/schema.js";
+import { salonMemberships, salonSettings, salons } from "../../../db/schema.js";
 
 export const salonRepository = {
-  async create(
-    userId: string,
-    data: typeof salons.$inferInsert,
-  ) {
+  async create(userId: string, data: typeof salons.$inferInsert) {
     return db.transaction(async (tx) => {
-      const [salon] = await tx
-        .insert(salons)
-        .values(data)
-        .returning();
+      const [salon] = await tx.insert(salons).values(data).returning();
 
       if (!salon) {
         throw new Error("SALON_CREATION_FAILED");
@@ -42,9 +32,7 @@ export const salonRepository = {
     const [salon] = await db
       .select()
       .from(salons)
-      .where(
-        and(eq(salons.slug, slug), eq(salons.active, true)),
-      );
+      .where(and(eq(salons.slug, slug), eq(salons.active, true)));
 
     return salon;
   },
@@ -83,9 +71,7 @@ export const salonRepository = {
 
   async updateSettings(
     salonId: string,
-    data: Partial<
-      Omit<typeof salonSettings.$inferInsert, "salonId">
-    >,
+    data: Partial<Omit<typeof salonSettings.$inferInsert, "salonId">>,
   ) {
     const [settings] = await db
       .update(salonSettings)

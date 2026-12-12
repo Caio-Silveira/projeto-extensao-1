@@ -12,16 +12,14 @@ export const salonService = {
       timezone: string;
     },
   ) {
-    const membership =
-      await salonRepository.findMembership(userId);
+    const membership = await salonRepository.findMembership(userId);
 
     if (membership) {
       throw new Error("MEMBERSHIP_ALREADY_EXISTS");
     }
 
     const slug = data.slug.trim().toLowerCase();
-    const existingSalon =
-      await salonRepository.findBySlug(slug);
+    const existingSalon = await salonRepository.findBySlug(slug);
 
     if (existingSalon) {
       throw new Error("SLUG_ALREADY_EXISTS");
@@ -44,24 +42,19 @@ export const salonService = {
   },
 
   async findMySalon(userId: string) {
-    const membership =
-      await salonRepository.findMembership(userId);
+    const membership = await salonRepository.findMembership(userId);
 
     if (!membership) {
       throw new Error("MEMBERSHIP_NOT_FOUND");
     }
 
-    const salon = await salonRepository.findById(
-      membership.salonId,
-    );
+    const salon = await salonRepository.findById(membership.salonId);
 
     if (!salon?.active) {
       throw new Error("SALON_NOT_FOUND");
     }
 
-    const settings = await salonRepository.findSettings(
-      membership.salonId,
-    );
+    const settings = await salonRepository.findSettings(membership.salonId);
 
     return {
       salon,
@@ -78,16 +71,12 @@ export const salonService = {
       slotIntervalMinutes?: number;
     },
   ) {
-    const membership =
-      await salonRepository.findMembership(userId);
+    const membership = await salonRepository.findMembership(userId);
 
     if (membership?.role !== "ADMIN") {
       throw new Error("FORBIDDEN");
     }
 
-    return salonRepository.updateSettings(
-      membership.salonId,
-      data,
-    );
+    return salonRepository.updateSettings(membership.salonId, data);
   },
 };

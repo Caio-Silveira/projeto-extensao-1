@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import Fastify from "fastify";
 import { db } from "./db/index.js";
 import { authRoutes } from "./modules/auth/presentation/auth.routes.js";
+import { salonRoutes } from "./modules/salons/presentation/salon.routes.js";
 
 const app = Fastify({ logger: true });
 
@@ -16,6 +17,10 @@ await app.register(cookie);
 
 await app.register(authRoutes, {
   prefix: "/auth",
+});
+
+await app.register(salonRoutes, {
+  prefix: "/salons",
 });
 
 app.get("/health", async () => ({ status: "ok" }));
