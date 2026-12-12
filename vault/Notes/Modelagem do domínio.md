@@ -36,12 +36,67 @@ Convenções: identificadores e referências em UUID; instantes em UTC (PostgreS
 - AppointmentHistory imutável nas operações normais.
 - AppointmentAccess descartada: acesso do cliente pela conta global.
 
+## Enums (aprovados)
+
+| Enum | Valores |
+|---|---|
+| MembershipRole | ADMIN, PROFESSIONAL |
+| CustomerStatus | ACTIVE, BLOCKED |
+| ConfirmationMode | AUTOMATIC, MANUAL |
+| AppointmentStatus | PENDING, CONFIRMED, CANCELLED, COMPLETED, NO_SHOW |
+| AppointmentAction | CREATED, CONFIRMED, CANCELLED, RESCHEDULED, COMPLETED, NO_SHOW |
+| ActorType | CUSTOMER, INTERNAL, SYSTEM |
+| DayOfWeek | MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY |
+
+## Relacionamentos e cardinalidades
+
+[[Excalidraw/DER do MVP.excalidraw|DER do MVP]]
+
+1:N indica zero ou mais dependentes, cada um com um pai obrigatório, salvo indicação explícita.
+
+| Origem | Destino | Cardinalidade |
+|---|---|---|
+| User | Session | 1:N |
+| User | Customer | 1:N |
+| User | SalonMembership | 1:0..1 |
+| Salon | SalonSettings | 1:1 |
+| Salon | SalonMembership | 1:N |
+| Salon | Customer | 1:N |
+| Salon | Service | 1:N |
+| Salon | Appointment | 1:N |
+| SalonMembership | Professional | 1:0..1 |
+| Professional | ProfessionalService | 1:N |
+| Service | ProfessionalService | 1:N |
+| Professional | WorkingHours | 1:N |
+| Professional | ScheduleBlock | 1:N |
+| Professional | Appointment | 1:N |
+| Professional | SlotHold | 1:N |
+| Customer | Appointment | 1:N |
+| Service | Appointment | 1:N |
+| Service | SlotHold | 1:N |
+| Appointment | AppointmentHistory | 1:N |
+| User | ScheduleBlock | 1:N |
+| User | AppointmentHistory | 0..1:N |
+
+### Restrições estruturais
+
+- Customer: UNIQUE(userId, salonId).
+- SalonMembership: UNIQUE(userId) no MVP.
+- Professional: UNIQUE(membershipId).
+- ProfessionalService: PK(professionalId, serviceId).
+- SalonSettings: PK(salonId).
+- User: UNIQUE(email).
+- Salon: UNIQUE(slug).
+- Agendamentos e associações devem respeitar o isolamento entre salões.
+- Proposta de concorrência: transação com bloqueio do profissional, verificação de sobreposição e escrita atômica; todas as alterações de disponibilidade devem seguir o mesmo protocolo. SlotHold não precisa de enum.
+
 ## Pendências
 
 - [x] Definir entidades e atributos (14 estruturas).
-- [ ] Definir enums e seus valores.
-- [ ] Definir relacionamentos e cardinalidades.
-- [ ] Construir DER.
+- [x] Definir enums e seus valores.
+- [x] Definir relacionamentos e cardinalidades.
+- [x] Construir DER.
+- [ ] Revisar DER visualmente e iniciar schemas Drizzle.
 - [ ] Definir agregados, Value Objects e limites de contexto conforme necessidade do MVP.
 - [ ] Detalhar comportamentos, regras e permissões.
 
