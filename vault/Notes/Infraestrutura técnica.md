@@ -7,3 +7,7 @@ PostgreSQL 18 via Docker Compose, porta local 5432, Drizzle ORM com `pg` e `dote
 Validações: `/health` e `/db-health` (SELECT 1) retornaram sucesso; CORS confirmado por cabeçalho HTTP; Biome sem avisos. Comunicação pelo navegador, schemas e migrações ainda pendentes.
 
 Histórico: [[2026-12-11]] · [[2026-12-12]]
+
+## Organização do front-end
+
+Convenção aprovada: App Router sem `src`, organização por responsabilidade. `app/` para rotas e layouts; `lib/` para funções compartilhadas e integrações; `components/`, `hooks/` e `types/` quando necessários. Alias `@/` aponta para a raiz de `web`.
