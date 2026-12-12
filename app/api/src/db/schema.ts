@@ -325,12 +325,20 @@ export const slotHolds = pgTable(
     }).notNull(),
     tokenHash: text("token_hash").notNull().unique(),
   },
-  (table) => [
+    (table) => [
     check(
-      "slot_hold_period_check",
-      sql`${table.endAt} > ${table.startAt}`,
+        "slot_hold_period_check",
+        sql`${table.endAt} > ${table.startAt}`,
     ),
-  ],
+    index("slot_holds_professional_period_idx").on(
+        table.professionalId,
+        table.startAt,
+        table.endAt,
+    ),
+    index("slot_holds_expires_at_idx").on(
+        table.expiresAt,
+    ),
+    ],
 );
 
 export const appointmentHistory = pgTable("appointment_history", {
