@@ -34,13 +34,12 @@ Content-Type: application/json
 
 ### Listar profissionais
 GET http://localhost:3333/professionals
-
 ### Associar serviço
 POST http://localhost:3333/professionals/{{createProfessional.response.body.$.id}}/services
 Content-Type: application/json
 
 {
-  "serviceId": "{{createService.response.body.$.id}}"
+  "serviceId": "178d699f-76cb-49b9-b4ea-a60602c6e788"
 }
 
 ### Configurar horários
@@ -59,3 +58,4 @@ Content-Type: application/json
     "endTime": "18:00"
   }
 ]
+
