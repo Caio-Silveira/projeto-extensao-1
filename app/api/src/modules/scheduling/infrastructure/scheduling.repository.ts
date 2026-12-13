@@ -101,6 +101,40 @@ async function availability(
 }
 
 export const schedulingRepository = {
+  async block(
+    userId: string,
+    professionalId: string,
+    startAt: Date,
+    endAt: Date,
+    reason?: string,
+  ) {
+    if (
+      !Number.isFinite(startAt.getTime()) ||
+      !Number.isFinite(endAt.getTime()) ||
+      endAt <= startAt ||
+      startAt <= new Date()
+    )
+      throw new Error("INVALID_DATE");
+    return db.transaction(async (tx) => {
+      await tx
+        .select({ id: professionals.id })
+        .from(professionals)
+        .where(eq(professionals.id, professionalId))
+        .for("update");
+      const result = await tx.execute(
+        sql`SELECT p.id FROM professionals p JOIN salon_memberships m ON m.id=p.membership_id JOIN salons s ON s.id=m.salon_id JOIN salon_memberships a ON a.salon_id=s.id JOIN users u ON u.id=a.user_id WHERE p.id=${professionalId} AND p.active AND m.active AND s.active AND a.user_id=${userId} AND a.active AND a.role='ADMIN' AND u.active`,
+      );
+      if (!result.rows.length) throw new Error("NOT_FOUND");
+      const conflict = await tx.execute(
+        sql`SELECT 1 FROM appointments WHERE professional_id=${professionalId} AND status IN ('PENDING','CONFIRMED') AND start_at<${endAt.toISOString()}::timestamptz AND end_at>${startAt.toISOString()}::timestamptz UNION ALL SELECT 1 FROM slot_holds WHERE professional_id=${professionalId} AND expires_at>clock_timestamp() AND start_at<${endAt.toISOString()}::timestamptz AND end_at>${startAt.toISOString()}::timestamptz`,
+      );
+      if (conflict.rows.length) throw new Error("SLOT_UNAVAILABLE");
+      const resultBlock = await tx.execute(
+        sql`INSERT INTO schedule_blocks(professional_id,start_at,end_at,reason,created_by) VALUES(${professionalId},${startAt.toISOString()}::timestamptz,${endAt.toISOString()}::timestamptz,${reason ?? null},${userId}) RETURNING *`,
+      );
+      return resultBlock.rows[0];
+    });
+  },
   findAvailability(
     salonSlug: string,
     serviceId: string,
@@ -397,16 +431,14 @@ export const schedulingRepository = {
           .where(eq(appointments.id, previous.id))
           .returning();
         if (!updated) throw new Error("NOT_FOUND");
-        await tx
-          .insert(appointmentHistory)
-          .values({
-            appointmentId: previous.id,
-            action: "RESCHEDULED",
-            actorType: "CUSTOMER",
-            userId,
-            previousData: previous,
-            newData: updated,
-          });
+        await tx.insert(appointmentHistory).values({
+          appointmentId: previous.id,
+          action: "RESCHEDULED",
+          actorType: "CUSTOMER",
+          userId,
+          previousData: previous,
+          newData: updated,
+        });
         return updated;
       }
       const [appointment] = await tx

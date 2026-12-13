@@ -28,33 +28,32 @@ const loginSchema = {
 };
 
 export async function authRoutes(app: FastifyInstance) {
+  app.setErrorHandler<FastifyError>((error, request, reply) => {
+    if (error.message === "EMAIL_ALREADY_EXISTS") {
+      return reply.code(409).send({
+        message: "E-mail já cadastrado.",
+      });
+    }
 
-    app.setErrorHandler<FastifyError>((error, request, reply) => {
-        if (error.message === "EMAIL_ALREADY_EXISTS") {
-            return reply.code(409).send({
-            message: "E-mail já cadastrado.",
-            });
-        }
+    if (error.message === "INVALID_CREDENTIALS") {
+      return reply.code(401).send({
+        message: "E-mail ou senha inválidos.",
+      });
+    }
 
-        if (error.message === "INVALID_CREDENTIALS") {
-            return reply.code(401).send({
-            message: "E-mail ou senha inválidos.",
-            });
-        }
+    if (error.validation) {
+      return reply.code(400).send({
+        message: "Dados inválidos.",
+      });
+    }
 
-        if (error.validation) {
-            return reply.code(400).send({
-            message: "Dados inválidos.",
-            });
-        }
+    request.log.error(error);
 
-        request.log.error(error);
-
-        return reply.code(500).send({
-            message: "Erro interno do servidor.",
-        });
+    return reply.code(500).send({
+      message: "Erro interno do servidor.",
     });
-    
+  });
+
   app.post<{
     Body: {
       name: string;

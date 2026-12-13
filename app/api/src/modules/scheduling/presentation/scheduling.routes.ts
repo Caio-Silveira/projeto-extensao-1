@@ -102,6 +102,50 @@ export async function schedulingRoutes(app: FastifyInstance) {
       }
     },
   );
+  app.post<{
+    Body: {
+      professionalId: string;
+      startAt: string;
+      endAt: string;
+      reason?: string;
+    };
+  }>(
+    "/blocks",
+    {
+      schema: {
+        body: {
+          type: "object",
+          required: ["professionalId", "startAt", "endAt"],
+          properties: {
+            professionalId: { type: "string", format: "uuid" },
+            startAt: { type: "string", format: "date-time" },
+            endAt: { type: "string", format: "date-time" },
+            reason: { type: "string", maxLength: 500 },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const b = request.body;
+      try {
+        return reply
+          .code(201)
+          .send(
+            await schedulingService.block(
+              await authenticate(request.cookies.session),
+              b.professionalId,
+              new Date(b.startAt),
+              new Date(b.endAt),
+              b.reason,
+            ),
+          );
+      } catch (error) {
+        if (error instanceof Error && error.message === "NOT_FOUND")
+          return reply.code(404).send({ message: error.message });
+        throw error;
+      }
+    },
+  );
   app.get("/appointments/me", async (request) =>
     schedulingService.list(await authenticate(request.cookies.session), false),
   );

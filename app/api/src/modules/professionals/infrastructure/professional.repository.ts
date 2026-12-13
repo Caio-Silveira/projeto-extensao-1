@@ -1,9 +1,11 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "../../../db/index.js";
 import {
+  professionalInvitations,
   professionalServices,
   professionals,
   salonMemberships,
+  salons,
   services,
   users,
   workingHours,
@@ -16,37 +18,70 @@ export const professionalRepository = {
     );
     return result.rows;
   },
-  async create(salonId: string, userId: string, description: string) {
+  async invite(
+    salonId: string,
+    createdBy: string,
+    tokenHash: string,
+    description: string,
+    expiresAt: Date,
+  ) {
+    await db
+      .insert(professionalInvitations)
+      .values({ salonId, createdBy, tokenHash, description, expiresAt });
+  },
+  async accept(userId: string, tokenHash: string) {
     return db.transaction(async (tx) => {
+      const [invite] = await tx
+        .select()
+        .from(professionalInvitations)
+        .where(eq(professionalInvitations.tokenHash, tokenHash))
+        .for("update");
+      if (!invite || invite.acceptedAt || invite.expiresAt <= new Date())
+        throw new Error("INVITE_INVALID");
+      const [user] = await tx
+        .select()
+        .from(users)
+        .where(and(eq(users.id, userId), eq(users.active, true)))
+        .for("update");
+      if (!user) throw new Error("UNAUTHORIZED");
+      const [salon] = await tx
+        .select()
+        .from(salons)
+        .where(and(eq(salons.id, invite.salonId), eq(salons.active, true)));
+      if (!salon) throw new Error("SALON_NOT_FOUND");
+      const [admin] = await tx
+        .select()
+        .from(salonMemberships)
+        .where(
+          and(
+            eq(salonMemberships.userId, invite.createdBy),
+            eq(salonMemberships.salonId, salon.id),
+            eq(salonMemberships.role, "ADMIN"),
+            eq(salonMemberships.active, true),
+          ),
+        );
+      if (!admin) throw new Error("INVITE_INVALID");
       const [membership] = await tx
         .insert(salonMemberships)
-        .values({
-          salonId,
-          userId,
-          role: "PROFESSIONAL",
-        })
+        .values({ salonId: salon.id, userId, role: "PROFESSIONAL" })
+        .onConflictDoNothing()
         .returning();
-
-      if (!membership) {
-        throw new Error("MEMBERSHIP_CREATION_FAILED");
-      }
-
+      if (!membership) throw new Error("MEMBERSHIP_ALREADY_EXISTS");
       const [professional] = await tx
         .insert(professionals)
         .values({
           membershipId: membership.id,
-          description,
+          description: invite.description,
         })
         .returning();
-
-      if (!professional) {
-        throw new Error("PROFESSIONAL_CREATION_FAILED");
-      }
-
+      if (!professional) throw new Error("PROFESSIONAL_CREATION_FAILED");
+      await tx
+        .update(professionalInvitations)
+        .set({ acceptedAt: new Date(), acceptedBy: userId })
+        .where(eq(professionalInvitations.id, invite.id));
       return professional;
     });
   },
-
   async findAll(salonId: string) {
     return db
       .select({

@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import type { workingHours } from "../../../db/schema.js";
 import { salonRepository } from "../../salons/infrastructure/salon.repository.js";
 import { professionalRepository } from "../infrastructure/professional.repository.js";
@@ -42,22 +43,25 @@ export const professionalService = {
     if (!salon) throw new Error("SALON_NOT_FOUND");
     return professionalRepository.findPublic(salon.id, serviceId);
   },
-  async create(adminId: string, data: { userId: string; description: string }) {
+  async invite(adminId: string, description: string) {
     const salonId = await requireAdmin(adminId);
-
-    const membership = await salonRepository.findMembership(data.userId);
-
-    if (membership) {
-      throw new Error("MEMBERSHIP_ALREADY_EXISTS");
-    }
-
-    return professionalRepository.create(
+    const token = randomBytes(32).toString("hex");
+    const expiresAt = new Date(Date.now() + 86400000);
+    await professionalRepository.invite(
       salonId,
-      data.userId,
-      data.description,
+      adminId,
+      createHash("sha256").update(token).digest("hex"),
+      description,
+      expiresAt,
+    );
+    return { token, expiresAt };
+  },
+  accept(userId: string, token: string) {
+    return professionalRepository.accept(
+      userId,
+      createHash("sha256").update(token).digest("hex"),
     );
   },
-
   async findAll(userId: string) {
     const salonId = await requireAdmin(userId);
 

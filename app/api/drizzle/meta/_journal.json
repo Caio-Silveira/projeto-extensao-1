@@ -8,6 +8,13 @@
       "when": 1797114442788,
       "tag": "0000_initial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797165017919,
+      "tag": "0001_professional-invitations",
+      "breakpoints": true
     }
   ]
 }

@@ -30,6 +30,7 @@ export async function professionalRoutes(app: FastifyInstance) {
       case "SERVICE_NOT_FOUND":
         return reply.code(404).send({ message: error.message });
 
+      case "INVITE_INVALID":
       case "MEMBERSHIP_ALREADY_EXISTS":
         return reply.code(409).send({ message: error.message });
 
@@ -58,35 +59,50 @@ export async function professionalRoutes(app: FastifyInstance) {
     return userId;
   }
 
-  app.post<{
-    Body: { userId: string; description: string };
-  }>(
-    "/",
+  app.post<{ Body: { description: string } }>(
+    "/invitations",
     {
       schema: {
         body: {
           type: "object",
+          required: ["description"],
           additionalProperties: false,
-          required: ["userId", "description"],
-          properties: {
-            userId: { type: "string", format: "uuid" },
-            description: { type: "string", maxLength: 2000 },
-          },
+          properties: { description: { type: "string", maxLength: 2000 } },
         },
       },
     },
-    async (request, reply) => {
-      const userId = await authenticate(request.cookies.session);
-
-      const professional = await professionalService.create(
-        userId,
-        request.body,
-      );
-
-      return reply.code(201).send(professional);
-    },
+    async (request, reply) =>
+      reply
+        .code(201)
+        .send(
+          await professionalService.invite(
+            await authenticate(request.cookies.session),
+            request.body.description,
+          ),
+        ),
   );
-
+  app.post<{ Body: { token: string } }>(
+    "/invitations/accept",
+    {
+      schema: {
+        body: {
+          type: "object",
+          required: ["token"],
+          additionalProperties: false,
+          properties: { token: { type: "string", pattern: "^[a-f0-9]{64}$" } },
+        },
+      },
+    },
+    async (request, reply) =>
+      reply
+        .code(201)
+        .send(
+          await professionalService.accept(
+            await authenticate(request.cookies.session),
+            request.body.token,
+          ),
+        ),
+  );
   app.get<{ Params: { slug: string }; Querystring: { serviceId?: string } }>(
     "/public/:slug",
     {
