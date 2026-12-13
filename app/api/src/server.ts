@@ -6,6 +6,7 @@ import { db } from "./db/index.js";
 import { authRoutes } from "./modules/auth/presentation/auth.routes.js";
 import { professionalRoutes } from "./modules/professionals/presentation/professional.routes.js";
 import { salonRoutes } from "./modules/salons/presentation/salon.routes.js";
+import { schedulingRoutes } from "./modules/scheduling/presentation/scheduling.routes.js";
 import { serviceRoutes } from "./modules/services/presentation/service.routes.js";
 
 const app = Fastify({ logger: true });
@@ -31,6 +32,10 @@ await app.register(serviceRoutes, {
 
 await app.register(professionalRoutes, {
   prefix: "/professionals",
+});
+
+await app.register(schedulingRoutes, {
+  prefix: "/scheduling",
 });
 
 app.get("/health", async () => ({ status: "ok" }));
