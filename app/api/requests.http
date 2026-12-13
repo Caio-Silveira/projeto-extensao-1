@@ -3,3 +3,93 @@ GET http://localhost:3333/scheduling/availability
     ?salonSlug=studio-muller
     &serviceId=178d699f-76cb-49b9-b4ea-a60602c6e788
     &date=2026-12-13
+
+### Testes finais — use um salão de teste, não o salão real.
+@base = http://127.0.0.1:3333
+@slug = PREENCHER_SLUG_TESTE
+@service = PREENCHER_UUID_SERVICO
+@professional = PREENCHER_UUID_PROFISSIONAL
+@date = 2026-12-20
+@first = 2026-12-20T12:00:00Z
+@second = 2026-12-20T14:00:00Z
+@secondEnd = 2026-12-20T15:00:00Z
+@clientEmail = PREENCHER_EMAIL_CLIENTE
+@adminEmail = PREENCHER_EMAIL_ADMIN
+
+### 1. Disponibilidade — 200; ajuste horários conforme retorno
+GET {{base}}/scheduling/availability?salonSlug={{slug}}&serviceId={{service}}&date={{date}}
+
+### 2. Reserva temporária — 201
+# @name holdFirst
+POST {{base}}/scheduling/holds
+Content-Type: application/json
+
+{"salonSlug":"{{slug}}","serviceId":"{{service}}","date":"{{date}}","startAt":"{{first}}","professionalId":"{{professional}}"}
+
+### 3. Mesmo horário — 409
+POST {{base}}/scheduling/holds
+Content-Type: application/json
+
+{"salonSlug":"{{slug}}","serviceId":"{{service}}","date":"{{date}}","startAt":"{{first}}","professionalId":"{{professional}}"}
+
+### 4. Login cliente — 200
+# @prompt clientPassword
+# @name clientLogin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"{{clientEmail}}","password":"{{clientPassword}}"}
+
+### 5. Confirmar antes de expirar a reserva — 201
+# @name appointment
+POST {{base}}/scheduling/appointments
+Content-Type: application/json
+
+{"token":"{{holdFirst.response.body.$.token}}"}
+
+### 6. Meus agendamentos — 200
+GET {{base}}/scheduling/appointments/me
+
+### 7. Novo horário — 201
+# @name holdSecond
+POST {{base}}/scheduling/holds
+Content-Type: application/json
+
+{"salonSlug":"{{slug}}","serviceId":"{{service}}","date":"{{date}}","startAt":"{{second}}","professionalId":"{{professional}}"}
+
+### 8. Reagendar — 200
+POST {{base}}/scheduling/appointments/{{appointment.response.body.$.id}}/reschedule
+Content-Type: application/json
+
+{"token":"{{holdSecond.response.body.$.token}}"}
+
+### 9. Login administrador — 200
+# @prompt adminPassword
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"{{adminEmail}}","password":"{{adminPassword}}"}
+
+### 10. Bloquear horário ocupado — 409
+POST {{base}}/scheduling/blocks
+Content-Type: application/json
+
+{"professionalId":"{{professional}}","startAt":"{{second}}","endAt":"{{secondEnd}}","reason":"Teste"}
+
+### 11. Cancelar como administrador — 200
+PATCH {{base}}/scheduling/appointments/{{appointment.response.body.$.id}}/status
+Content-Type: application/json
+
+{"action":"CANCELLED"}
+
+### 12. Bloquear horário liberado — 201
+POST {{base}}/scheduling/blocks
+Content-Type: application/json
+
+{"professionalId":"{{professional}}","startAt":"{{second}}","endAt":"{{secondEnd}}","reason":"Teste"}
+
+### 13. Tentar reservar horário bloqueado — 409
+POST {{base}}/scheduling/holds
+Content-Type: application/json
+
+{"salonSlug":"{{slug}}","serviceId":"{{service}}","date":"{{date}}","startAt":"{{second}}","professionalId":"{{professional}}"}
