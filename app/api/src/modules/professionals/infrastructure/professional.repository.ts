@@ -104,6 +104,11 @@ export const professionalRepository = {
   ) {
     return db.transaction(async (tx) => {
       await tx
+        .select({ id: professionals.id })
+        .from(professionals)
+        .where(eq(professionals.id, professionalId))
+        .for("update");
+      await tx
         .delete(workingHours)
         .where(eq(workingHours.professionalId, professionalId));
 

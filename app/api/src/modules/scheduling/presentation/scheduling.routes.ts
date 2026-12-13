@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { authService } from "../../auth/application/auth.service.js";
 import { schedulingService } from "../application/scheduling.service.js";
 
 interface AvailabilityQuery {
@@ -9,6 +10,61 @@ interface AvailabilityQuery {
 }
 
 export async function schedulingRoutes(app: FastifyInstance) {
+  app.setErrorHandler((error, request, reply) => {
+    const message = error instanceof Error ? error.message : "";
+    const codes: Record<string, number> = {
+      SLOT_UNAVAILABLE: 409,
+      HOLD_EXPIRED: 409,
+      UNAUTHORIZED: 401,
+      CUSTOMER_BLOCKED: 403,
+      INVALID_DATE: 400,
+    };
+    if (codes[message]) return reply.code(codes[message]).send({ message });
+    if ("validation" in (error as object))
+      return reply.code(400).send({ message: "Dados inválidos." });
+    request.log.error(error);
+    return reply.code(500).send({ message: "Erro interno." });
+  });
+  app.post<{ Body: AvailabilityQuery & { startAt: string } }>(
+    "/holds",
+    {
+      schema: {
+        body: {
+          type: "object",
+          required: ["salonSlug", "serviceId", "date", "startAt"],
+          properties: {
+            salonSlug: { type: "string" },
+            serviceId: { type: "string", format: "uuid" },
+            date: { type: "string", format: "date" },
+            startAt: { type: "string", format: "date-time" },
+            professionalId: { type: "string", format: "uuid" },
+          },
+        },
+      },
+    },
+    async (request, reply) =>
+      reply.code(201).send(await schedulingService.hold(request.body)),
+  );
+  app.post<{ Body: { token: string } }>(
+    "/appointments",
+    {
+      schema: {
+        body: {
+          type: "object",
+          required: ["token"],
+          properties: { token: { type: "string", pattern: "^[a-f0-9]{64}$" } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const session = request.cookies.session;
+      const userId = session ? await authService.authenticate(session) : null;
+      if (!userId) throw new Error("UNAUTHORIZED");
+      return reply
+        .code(201)
+        .send(await schedulingService.confirm(request.body.token, userId));
+    },
+  );
   app.get<{ Querystring: AvailabilityQuery }>(
     "/availability",
     {

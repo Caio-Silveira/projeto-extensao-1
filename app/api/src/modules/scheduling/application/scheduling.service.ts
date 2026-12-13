@@ -1,6 +1,39 @@
+import { createHash, randomBytes } from "node:crypto";
 import { schedulingRepository } from "../infrastructure/scheduling.repository.js";
 
+function hash(token: string) {
+  return createHash("sha256").update(token).digest("hex");
+}
 export const schedulingService = {
+  async hold(data: {
+    salonSlug: string;
+    serviceId: string;
+    date: string;
+    startAt: string;
+    professionalId?: string;
+  }) {
+    const date = new Date(data.startAt);
+    if (!Number.isFinite(date.getTime())) throw new Error("INVALID_DATE");
+    const token = randomBytes(32).toString("hex");
+    const hold = await schedulingRepository.hold(
+      data.salonSlug,
+      data.serviceId,
+      data.date,
+      date,
+      hash(token),
+      data.professionalId,
+    );
+    return {
+      token,
+      professionalId: hold.professionalId,
+      startAt: hold.startAt,
+      endAt: hold.endAt,
+      expiresAt: hold.expiresAt,
+    };
+  },
+  confirm(token: string, userId: string) {
+    return schedulingRepository.confirm(hash(token), userId);
+  },
   async findAvailability(
     salonSlug: string,
     serviceId: string,
