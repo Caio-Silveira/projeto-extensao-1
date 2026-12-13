@@ -1,41 +1,61 @@
-### Criar serviço
-# @name createService
-POST http://localhost:3333/services
+### Cadastrar conta do profissional
+POST http://localhost:3333/auth/register
 Content-Type: application/json
 
 {
-  "name": "Corte feminino",
-  "description": "Corte e finalização",
-  "price": 8000,
-  "durationMinutes": 60
+  "name": "Profissional Teste",
+  "email": "profissional@example.com",
+  "phone": "11988888888",
+  "password": "Teste123456"
 }
 
-### Listar serviços administrativos
-GET http://localhost:3333/services
+### Recuperar ID do profissional
+# @name professionalUser
+GET http://localhost:3333/auth/me
 
-### Listar serviços publicamente
-GET http://localhost:3333/services/public/studio-muller
-
-### Editar serviço
-PATCH http://localhost:3333/services/{{createService.response.body.$.id}}
+### Retornar à conta administrativa
+POST http://localhost:3333/auth/login
 Content-Type: application/json
 
 {
-  "price": 9000
+  "email": "teste@example.com",
+  "password": "Teste123456"
 }
 
-### Desativar serviço
-PATCH http://localhost:3333/services/{{createService.response.body.$.id}}
+### Vincular profissional ao salão
+# @name createProfessional
+POST http://localhost:3333/professionals
 Content-Type: application/json
 
 {
-  "active": false
+  "userId": "{{professionalUser.response.body.$.userId}}",
+  "description": "Especialista em cortes femininos"
 }
 
-### Reativar serviço
-PATCH http://localhost:3333/services/{{createService.response.body.$.id}}
+### Listar profissionais
+GET http://localhost:3333/professionals
+
+### Associar serviço
+POST http://localhost:3333/professionals/{{createProfessional.response.body.$.id}}/services
 Content-Type: application/json
 
 {
-  "active": true
+  "serviceId": "{{createService.response.body.$.id}}"
 }
+
+### Configurar horários
+PUT http://localhost:3333/professionals/{{createProfessional.response.body.$.id}}/working-hours
+Content-Type: application/json
+
+[
+  {
+    "dayOfWeek": "MONDAY",
+    "startTime": "09:00",
+    "endTime": "18:00"
+  },
+  {
+    "dayOfWeek": "SUNDAY",
+    "startTime": "09:00",
+    "endTime": "18:00"
+  }
+]

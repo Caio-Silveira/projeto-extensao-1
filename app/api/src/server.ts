@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import Fastify from "fastify";
 import { db } from "./db/index.js";
 import { authRoutes } from "./modules/auth/presentation/auth.routes.js";
+import { professionalRoutes } from "./modules/professionals/presentation/professional.routes.js";
 import { salonRoutes } from "./modules/salons/presentation/salon.routes.js";
 import { serviceRoutes } from "./modules/services/presentation/service.routes.js";
 
@@ -26,6 +27,10 @@ await app.register(salonRoutes, {
 
 await app.register(serviceRoutes, {
   prefix: "/services",
+});
+
+await app.register(professionalRoutes, {
+  prefix: "/professionals",
 });
 
 app.get("/health", async () => ({ status: "ok" }));
