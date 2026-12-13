@@ -93,3 +93,4 @@ POST {{base}}/scheduling/holds
 Content-Type: application/json
 
 {"salonSlug":"{{slug}}","serviceId":"{{service}}","date":"{{date}}","startAt":"{{second}}","professionalId":"{{professional}}"}
+    
