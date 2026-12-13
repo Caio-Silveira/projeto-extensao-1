@@ -5,6 +5,8 @@ function hash(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 export const schedulingService = {
+  list: schedulingRepository.list,
+  transition: schedulingRepository.transition,
   async hold(data: {
     salonSlug: string;
     serviceId: string;

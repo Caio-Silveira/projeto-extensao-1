@@ -65,6 +65,59 @@ export async function schedulingRoutes(app: FastifyInstance) {
         .send(await schedulingService.confirm(request.body.token, userId));
     },
   );
+  async function authenticate(token?: string) {
+    const id = token ? await authService.authenticate(token) : null;
+    if (!id) throw new Error("UNAUTHORIZED");
+    return id;
+  }
+  app.get("/appointments/me", async (request) =>
+    schedulingService.list(await authenticate(request.cookies.session), false),
+  );
+  app.get("/agenda", async (request) =>
+    schedulingService.list(await authenticate(request.cookies.session), true),
+  );
+  app.patch<{
+    Params: { id: string };
+    Body: { action: "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW" };
+  }>(
+    "/appointments/:id/status",
+    {
+      schema: {
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string", format: "uuid" } },
+        },
+        body: {
+          type: "object",
+          required: ["action"],
+          properties: {
+            action: {
+              type: "string",
+              enum: ["CONFIRMED", "CANCELLED", "COMPLETED", "NO_SHOW"],
+            },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      try {
+        return await schedulingService.transition(
+          request.params.id,
+          await authenticate(request.cookies.session),
+          request.body.action,
+        );
+      } catch (error) {
+        if (error instanceof Error && error.message === "NOT_FOUND")
+          return reply
+            .code(404)
+            .send({ message: "Agendamento não encontrado." });
+        if (error instanceof Error && error.message === "INVALID_TRANSITION")
+          return reply.code(409).send({ message: "Transição inválida." });
+        throw error;
+      }
+    },
+  );
   app.get<{ Querystring: AvailabilityQuery }>(
     "/availability",
     {

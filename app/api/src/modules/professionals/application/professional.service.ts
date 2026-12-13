@@ -37,6 +37,11 @@ async function requireProfessional(salonId: string, professionalId: string) {
 }
 
 export const professionalService = {
+  async findPublic(slug: string, serviceId?: string) {
+    const salon = await salonRepository.findBySlug(slug);
+    if (!salon) throw new Error("SALON_NOT_FOUND");
+    return professionalRepository.findPublic(salon.id, serviceId);
+  },
   async create(adminId: string, data: { userId: string; description: string }) {
     const salonId = await requireAdmin(adminId);
 

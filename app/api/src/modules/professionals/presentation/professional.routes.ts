@@ -87,6 +87,22 @@ export async function professionalRoutes(app: FastifyInstance) {
     },
   );
 
+  app.get<{ Params: { slug: string }; Querystring: { serviceId?: string } }>(
+    "/public/:slug",
+    {
+      schema: {
+        querystring: {
+          type: "object",
+          properties: { serviceId: { type: "string", format: "uuid" } },
+        },
+      },
+    },
+    async (request) =>
+      professionalService.findPublic(
+        request.params.slug,
+        request.query.serviceId,
+      ),
+  );
   app.get("/", async (request) => {
     const userId = await authenticate(request.cookies.session);
 

@@ -161,6 +161,99 @@ export const schedulingRepository = {
     }
     throw new Error("SLOT_UNAVAILABLE");
   },
+  async list(userId: string, internal: boolean) {
+    const result =
+      await db.execute(sql`SELECT a.*, s.name AS service_name, u.name AS customer_name
+      FROM appointments a JOIN services s ON s.id=a.service_id
+      JOIN customers c ON c.id=a.customer_id JOIN users u ON u.id=c.user_id
+      WHERE ${internal ? sql`EXISTS (SELECT 1 FROM salon_memberships m LEFT JOIN professionals p ON p.membership_id=m.id WHERE m.user_id=${userId} AND m.active AND m.salon_id=a.salon_id AND (m.role='ADMIN' OR p.id=a.professional_id))` : sql`c.user_id=${userId}`}
+      ORDER BY a.start_at`);
+    return result.rows;
+  },
+  async transition(
+    id: string,
+    userId: string,
+    action: "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW",
+  ) {
+    return db.transaction(async (tx) => {
+      const [initial] = await tx
+        .select()
+        .from(appointments)
+        .where(eq(appointments.id, id));
+      if (!initial) throw new Error("NOT_FOUND");
+      await tx
+        .select({ id: professionals.id })
+        .from(professionals)
+        .where(eq(professionals.id, initial.professionalId))
+        .for("update");
+      const [a] = await tx
+        .select()
+        .from(appointments)
+        .where(eq(appointments.id, id));
+      if (!a) throw new Error("NOT_FOUND");
+      const [c] = await tx
+        .select()
+        .from(customers)
+        .where(eq(customers.id, a.customerId));
+      const [m] = await tx
+        .select()
+        .from(salonMemberships)
+        .where(
+          and(
+            eq(salonMemberships.userId, userId),
+            eq(salonMemberships.salonId, a.salonId),
+            eq(salonMemberships.active, true),
+          ),
+        );
+      const [p] = await tx
+        .select()
+        .from(professionals)
+        .where(eq(professionals.id, a.professionalId));
+      const admin = m?.role === "ADMIN";
+      const assigned = !!m && p?.membershipId === m.id && p.active;
+      const own = c?.userId === userId;
+      const active = a.status === "PENDING" || a.status === "CONFIRMED";
+      if (action === "CANCELLED") {
+        if (!admin && !own) throw new Error("NOT_FOUND");
+        if (!active) throw new Error("INVALID_TRANSITION");
+        const [settings] = await tx
+          .select()
+          .from(salonSettings)
+          .where(eq(salonSettings.salonId, a.salonId));
+        if (
+          !admin &&
+          (!settings ||
+            a.startAt.getTime() - Date.now() <
+              settings.cancellationNoticeMinutes * 60000)
+        )
+          throw new Error("INVALID_TRANSITION");
+      } else if (action === "CONFIRMED") {
+        if (!admin) throw new Error("NOT_FOUND");
+        if (a.status !== "PENDING") throw new Error("INVALID_TRANSITION");
+      } else {
+        if (!admin && !assigned) throw new Error("NOT_FOUND");
+        if (a.status !== "CONFIRMED" || a.startAt > new Date())
+          throw new Error("INVALID_TRANSITION");
+      }
+      const [updated] = await tx
+        .update(appointments)
+        .set({ status: action, updatedAt: new Date() })
+        .where(eq(appointments.id, id))
+        .returning();
+      if (!updated) throw new Error("NOT_FOUND");
+      await tx
+        .insert(appointmentHistory)
+        .values({
+          appointmentId: id,
+          action,
+          actorType: admin || assigned ? "INTERNAL" : "CUSTOMER",
+          userId,
+          previousData: a,
+          newData: updated,
+        });
+      return updated;
+    });
+  },
   async confirm(tokenHash: string, userId: string) {
     return db.transaction(async (tx) => {
       const [initial] = await tx
@@ -271,15 +364,13 @@ export const schedulingRepository = {
         })
         .returning();
       if (!appointment) throw new Error("APPOINTMENT_CREATION_FAILED");
-      await tx
-        .insert(appointmentHistory)
-        .values({
-          appointmentId: appointment.id,
-          action: "CREATED",
-          actorType: "CUSTOMER",
-          userId,
-          newData: appointment,
-        });
+      await tx.insert(appointmentHistory).values({
+        appointmentId: appointment.id,
+        action: "CREATED",
+        actorType: "CUSTOMER",
+        userId,
+        newData: appointment,
+      });
       return appointment;
     });
   },

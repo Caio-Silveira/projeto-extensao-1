@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "../../../db/index.js";
 import {
   professionalServices,
@@ -10,6 +10,12 @@ import {
 } from "../../../db/schema.js";
 
 export const professionalRepository = {
+  async findPublic(salonId: string, serviceId?: string) {
+    const result = await db.execute(
+      sql`SELECT p.id,u.name,p.description FROM professionals p JOIN salon_memberships m ON m.id=p.membership_id JOIN users u ON u.id=m.user_id WHERE m.salon_id=${salonId} AND m.active AND p.active AND u.active AND EXISTS (SELECT 1 FROM professional_services ps JOIN services s ON s.id=ps.service_id WHERE ps.professional_id=p.id AND s.salon_id=m.salon_id AND s.active ${serviceId ? sql`AND s.id=${serviceId}` : sql``}) ORDER BY u.name`,
+    );
+    return result.rows;
+  },
   async create(salonId: string, userId: string, description: string) {
     return db.transaction(async (tx) => {
       const [membership] = await tx
