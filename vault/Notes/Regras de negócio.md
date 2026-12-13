@@ -24,3 +24,12 @@ Base: [[Definição do produto]].
 [[Excalidraw/Ciclo de vida do agendamento.excalidraw|Fluxograma]]
 
 Pendente → Confirmado → Concluído ou Não compareceu. Pendente/Confirmado podem ser cancelados. Confirmação automática inicia em Confirmado. Reserva temporária é conceito separado.
+
+## Convite de profissionais
+O administrador gera um link de uso único, válido por 24 horas. O profissional autentica-se ou cria uma conta global e aceita o convite antes de integrar o salão. O compartilhamento do link é manual, sem integração externa.
+
+## Bloqueios de agenda
+O administrador não pode bloquear períodos com agendamentos pendentes ou confirmados sobrepostos. Deve resolver esses agendamentos antes do bloqueio.
+
+## Permissões no MVP
+Administrador gerencia o salão; profissional consulta a própria agenda e registra conclusão ou não comparecimento; cliente gerencia seus próprios agendamentos. Permissões adicionais ficam fora do MVP. Esta delimitação prevalece sobre propostas anteriores de permissões individuais.

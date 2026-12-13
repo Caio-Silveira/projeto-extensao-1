@@ -241,31 +241,54 @@ export const schedulingRepository = {
         .where(eq(appointments.id, id))
         .returning();
       if (!updated) throw new Error("NOT_FOUND");
-      await tx
-        .insert(appointmentHistory)
-        .values({
-          appointmentId: id,
-          action,
-          actorType: admin || assigned ? "INTERNAL" : "CUSTOMER",
-          userId,
-          previousData: a,
-          newData: updated,
-        });
+      await tx.insert(appointmentHistory).values({
+        appointmentId: id,
+        action,
+        actorType: admin || assigned ? "INTERNAL" : "CUSTOMER",
+        userId,
+        previousData: a,
+        newData: updated,
+      });
       return updated;
     });
   },
-  async confirm(tokenHash: string, userId: string) {
+  async confirm(tokenHash: string, userId: string, appointmentId?: string) {
     return db.transaction(async (tx) => {
       const [initial] = await tx
         .select()
         .from(slotHolds)
         .where(eq(slotHolds.tokenHash, tokenHash));
       if (!initial) throw new Error("HOLD_EXPIRED");
-      await tx
-        .select({ id: professionals.id })
-        .from(professionals)
-        .where(eq(professionals.id, initial.professionalId))
-        .for("update");
+      const [original] = appointmentId
+        ? await tx
+            .select()
+            .from(appointments)
+            .where(eq(appointments.id, appointmentId))
+        : [];
+      if (appointmentId && !original) throw new Error("NOT_FOUND");
+      const ids = [
+        ...new Set([
+          initial.professionalId,
+          ...(original ? [original.professionalId] : []),
+        ]),
+      ].sort();
+      for (const id of ids)
+        await tx
+          .select({ id: professionals.id })
+          .from(professionals)
+          .where(eq(professionals.id, id))
+          .for("update");
+      const [previous] = appointmentId
+        ? await tx
+            .select()
+            .from(appointments)
+            .where(eq(appointments.id, appointmentId))
+        : [];
+      if (
+        original &&
+        (!previous || previous.professionalId !== original.professionalId)
+      )
+        throw new Error("SLOT_UNAVAILABLE");
       const [hold] = await tx
         .select()
         .from(slotHolds)
@@ -326,8 +349,7 @@ export const schedulingRepository = {
             eq(customers.salonId, context.salon.id),
           ),
         );
-      if (!customer || customer.status !== "ACTIVE")
-        throw new Error("CUSTOMER_BLOCKED");
+      if (customer?.status !== "ACTIVE") throw new Error("CUSTOMER_BLOCKED");
       await tx.delete(slotHolds).where(eq(slotHolds.id, hold.id));
       const local = await tx.execute<{ date: string }>(
         sql`SELECT to_char(${hold.startAt.toISOString()}::timestamptz AT TIME ZONE ${context.salon.timezone}, 'YYYY-MM-DD') AS date`,
@@ -347,6 +369,46 @@ export const schedulingRepository = {
         )
       )
         throw new Error("SLOT_UNAVAILABLE");
+      if (previous) {
+        if (
+          previous.customerId !== customer.id ||
+          previous.salonId !== context.salon.id ||
+          previous.serviceId !== hold.serviceId
+        )
+          throw new Error("NOT_FOUND");
+        if (
+          !["PENDING", "CONFIRMED"].includes(previous.status) ||
+          previous.startAt.getTime() - Date.now() <
+            context.settings.cancellationNoticeMinutes * 60000
+        )
+          throw new Error("INVALID_TRANSITION");
+        const [updated] = await tx
+          .update(appointments)
+          .set({
+            professionalId: hold.professionalId,
+            startAt: hold.startAt,
+            endAt: hold.endAt,
+            updatedAt: new Date(),
+            status:
+              context.settings.confirmationMode === "AUTOMATIC"
+                ? "CONFIRMED"
+                : "PENDING",
+          })
+          .where(eq(appointments.id, previous.id))
+          .returning();
+        if (!updated) throw new Error("NOT_FOUND");
+        await tx
+          .insert(appointmentHistory)
+          .values({
+            appointmentId: previous.id,
+            action: "RESCHEDULED",
+            actorType: "CUSTOMER",
+            userId,
+            previousData: previous,
+            newData: updated,
+          });
+        return updated;
+      }
       const [appointment] = await tx
         .insert(appointments)
         .values({

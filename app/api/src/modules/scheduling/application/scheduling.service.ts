@@ -33,6 +33,9 @@ export const schedulingService = {
       expiresAt: hold.expiresAt,
     };
   },
+  reschedule(id: string, token: string, userId: string) {
+    return schedulingRepository.confirm(hash(token), userId, id);
+  },
   confirm(token: string, userId: string) {
     return schedulingRepository.confirm(hash(token), userId);
   },

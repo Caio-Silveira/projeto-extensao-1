@@ -70,6 +70,38 @@ export async function schedulingRoutes(app: FastifyInstance) {
     if (!id) throw new Error("UNAUTHORIZED");
     return id;
   }
+  app.post<{ Params: { id: string }; Body: { token: string } }>(
+    "/appointments/:id/reschedule",
+    {
+      schema: {
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string", format: "uuid" } },
+        },
+        body: {
+          type: "object",
+          required: ["token"],
+          properties: { token: { type: "string", pattern: "^[a-f0-9]{64}$" } },
+        },
+      },
+    },
+    async (request, reply) => {
+      try {
+        return await schedulingService.reschedule(
+          request.params.id,
+          request.body.token,
+          await authenticate(request.cookies.session),
+        );
+      } catch (error) {
+        if (error instanceof Error && error.message === "NOT_FOUND")
+          return reply.code(404).send({ message: error.message });
+        if (error instanceof Error && error.message === "INVALID_TRANSITION")
+          return reply.code(409).send({ message: error.message });
+        throw error;
+      }
+    },
+  );
   app.get("/appointments/me", async (request) =>
     schedulingService.list(await authenticate(request.cookies.session), false),
   );
