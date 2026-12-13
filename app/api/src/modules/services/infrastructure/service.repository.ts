@@ -4,10 +4,7 @@ import { services } from "../../../db/schema.js";
 
 export const serviceRepository = {
   async create(data: typeof services.$inferInsert) {
-    const [service] = await db
-      .insert(services)
-      .values(data)
-      .returning();
+    const [service] = await db.insert(services).values(data).returning();
 
     if (!service) {
       throw new Error("SERVICE_CREATION_FAILED");
@@ -17,22 +14,14 @@ export const serviceRepository = {
   },
 
   async findAll(salonId: string) {
-    return db
-      .select()
-      .from(services)
-      .where(eq(services.salonId, salonId));
+    return db.select().from(services).where(eq(services.salonId, salonId));
   },
 
   async findActive(salonId: string) {
     return db
       .select()
       .from(services)
-      .where(
-        and(
-          eq(services.salonId, salonId),
-          eq(services.active, true),
-        ),
-      );
+      .where(and(eq(services.salonId, salonId), eq(services.active, true)));
   },
 
   async update(
@@ -51,12 +40,7 @@ export const serviceRepository = {
         ...data,
         updatedAt: new Date(),
       })
-      .where(
-        and(
-          eq(services.id, serviceId),
-          eq(services.salonId, salonId),
-        ),
-      )
+      .where(and(eq(services.id, serviceId), eq(services.salonId, salonId)))
       .returning();
 
     return service;

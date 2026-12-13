@@ -1,37 +1,41 @@
-### Login
-POST http://localhost:3333/auth/login
+### Criar serviço
+# @name createService
+POST http://localhost:3333/services
 Content-Type: application/json
 
 {
-  "email": "teste@example.com",
-  "password": "Teste123456"
+  "name": "Corte feminino",
+  "description": "Corte e finalização",
+  "price": 8000,
+  "durationMinutes": 60
 }
 
-### Criar salão
-POST http://localhost:3333/salons
+### Listar serviços administrativos
+GET http://localhost:3333/services
+
+### Listar serviços publicamente
+GET http://localhost:3333/services/public/studio-muller
+
+### Editar serviço
+PATCH http://localhost:3333/services/{{createService.response.body.$.id}}
 Content-Type: application/json
 
 {
-  "name": "Studio Müller",
-  "slug": "studio-muller",
-  "description": "Salão de beleza",
-  "phone": "11999999999",
-  "address": "São Paulo, SP",
-  "timezone": "America/Sao_Paulo"
+  "price": 9000
 }
 
-### Consultar meu salão
-GET http://localhost:3333/salons/me
-
-### Alterar configurações
-PATCH http://localhost:3333/salons/settings
+### Desativar serviço
+PATCH http://localhost:3333/services/{{createService.response.body.$.id}}
 Content-Type: application/json
 
 {
-  "confirmationMode": "AUTOMATIC",
-  "cancellationNoticeMinutes": 60,
-  "slotIntervalMinutes": 15
+  "active": false
 }
 
-### Consultar salão publicamente
-GET http://localhost:3333/salons/studio-muller
+### Reativar serviço
+PATCH http://localhost:3333/services/{{createService.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "active": true
+}

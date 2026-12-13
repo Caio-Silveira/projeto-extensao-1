@@ -5,6 +5,7 @@ import Fastify from "fastify";
 import { db } from "./db/index.js";
 import { authRoutes } from "./modules/auth/presentation/auth.routes.js";
 import { salonRoutes } from "./modules/salons/presentation/salon.routes.js";
+import { serviceRoutes } from "./modules/services/presentation/service.routes.js";
 
 const app = Fastify({ logger: true });
 
@@ -21,6 +22,10 @@ await app.register(authRoutes, {
 
 await app.register(salonRoutes, {
   prefix: "/salons",
+});
+
+await app.register(serviceRoutes, {
+  prefix: "/services",
 });
 
 app.get("/health", async () => ({ status: "ok" }));
