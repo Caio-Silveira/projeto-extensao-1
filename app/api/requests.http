@@ -6,15 +6,15 @@ GET http://localhost:3333/scheduling/availability
 
 ### Testes finais — use um salão de teste, não o salão real.
 @base = http://127.0.0.1:3333
-@slug = PREENCHER_SLUG_TESTE
-@service = PREENCHER_UUID_SERVICO
-@professional = PREENCHER_UUID_PROFISSIONAL
-@date = 2026-12-20
-@first = 2026-12-20T12:00:00Z
-@second = 2026-12-20T14:00:00Z
-@secondEnd = 2026-12-20T15:00:00Z
-@clientEmail = PREENCHER_EMAIL_CLIENTE
-@adminEmail = PREENCHER_EMAIL_ADMIN
+@slug = teste-a81201499e
+@service = 4e26209b-c067-4913-971b-a8877738da88
+@professional = fbb60483-cb52-472f-9877-875f3f17144c
+@date = 2026-12-15
+@first = 2026-12-15T12:00:00Z
+@second = 2026-12-15T14:00:00Z
+@secondEnd = 2026-12-15T15:00:00Z
+@clientEmail = clientea81201499e@example.com
+@adminEmail = admina81201499e@example.com
 
 ### 1. Disponibilidade — 200; ajuste horários conforme retorno
 GET {{base}}/scheduling/availability?salonSlug={{slug}}&serviceId={{service}}&date={{date}}
