@@ -81,3 +81,11 @@ Limite: 400 demonstra rejeição da entrada vazia, não autorização. Ainda fal
 Sem sessão, nove operações com entradas aceitas pela validação retornaram 401: criação de bloqueio, alteração de status, vínculo profissional-serviço, edição de serviço, configurações do salão, criação e aceitação de convite, confirmação e reagendamento. HEAD /health: 200; OPTIONS /health: 204 com origem local autorizada e sem cabeçalho de permissão para origem externa; TRACE /health: 404. Não constitui validação completa de CORS ou autorização.
 
 Testes autenticados e atributos reais dos cookies ainda pendentes; execução automatizada não autorizada pela ferramenta.
+
+### WSTG-INFO-06 — Sessão cliente (REST Client)
+
+Login realizado; HttpOnly e SameSite=Lax confirmados pelo operador. C1 auth/me 200; C2 salons/me 404; C3 services 403; C4 professionals 403; C5 appointments/me 200; C6 agenda 200; C7 logout 204; C8 auth/me após logout 401. C6 exige inspeção do corpo para confirmar escopo dos dados. Logout sem cookie não comprova invalidação do token antigo. Resultados relatados pelo operador.
+
+### WSTG-INFO-06 — Sessão administrador (REST Client)
+
+A0 login e A1–A6 (auth/me, salons/me, services, professionals, appointments/me, agenda): 200. A7 logout: 204. A8 auth/me após logout: 401. Resultados relatados pelo operador; corpo das respostas e atributos do cookie administrativo não conferidos.
