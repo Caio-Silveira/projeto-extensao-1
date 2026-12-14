@@ -277,3 +277,7 @@ Drizzle Kit e @types/pg movidos para devDependencies, sem downgrade ou nova bibl
 ### CONF-03 — Exposição de arquivos
 
 Revisão estática: nenhuma referência a plugin de arquivos estáticos, sendFile, createReadStream ou readFile no código-fonte da API. Oito GET automatizados para /.env, /.env.example, /package.json, /package-lock.json, /src/server.ts, /drizzle/meta/_journal.json, /.git/config e /server.ts.bak retornaram HTTP 404. Critério local atendido para os caminhos amostrados; não constitui enumeração exaustiva. Reavaliar frontend, proxy e servidor de produção quando implantados. Zero requisições manuais.
+
+### CONF-04 — Backups e arquivos antigos
+
+Inventário Git atual: migrations SQL esperadas, requests.http e .env.example; nenhum backup .bak/.old/.dump, arquivo de chave ou compactado identificado pelos padrões consultados. Busca no diretório API excluindo node_modules encontrou somente .env local e .env.example entre os padrões residuais. .env ignorado (evidência CONF-02); histórico consultado dos caminhos .env da API e .env.local web sem ocorrência rastreada. Busca de padrões de URI PostgreSQL e chave privada na árvore atual encontrou somente .env.example. Revisão amostral, não auditoria completa de segredos no histórico. requests.http e histórico de testes merecem revisão específica de credenciais/tokens antes de publicação. Nenhuma exclusão; zero requisições manuais.
