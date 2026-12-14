@@ -28,7 +28,7 @@ Base: [[Definição do produto#Princípios]] e [[Definição do produto#Ambiente
 
 - Administrador: configurar salão, serviços, equipe e horários; publicar portal e gerenciar agenda.
 - Profissional: consultar própria agenda e registrar atendimento.
-- Cadastro de profissional: perfil, serviços, jornada e permissões conforme [[Regras de negócio]].
+- Cadastro de profissional: perfil, serviços e jornada; acesso por papel fixo conforme [[Regras de negócio]].
 
 ## Pendências
 

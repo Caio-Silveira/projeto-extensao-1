@@ -309,3 +309,7 @@ Sete revisões locais realizadas (01–06 e 09), com ressalvas: logs ainda sem r
 | IDNT-05 | Revisar política de e-mail como identificador, normalização e restrições |
 
 Cinco revisões locais planejadas. Reaproveitar evidências existentes; delimitar testes dinâmicos necessários antes da execução. Zero requisições manuais inicialmente. Não representa aprovação.
+
+### IDNT-01 — Definição de papéis
+
+Enum membership_role contém ADMIN e PROFESSIONAL; cliente é vínculo separado customers, único por usuário/salão. Membership único por usuário; profissional vinculado unicamente ao membership. Atribuição ADMIN na criação de salão e PROFESSIONAL na aceitação de convite. Serviços internos verificam ADMIN. RN07/RN08/RN12 orientam escopo de cliente, administrador e profissional. Divergência documental: RN08 ainda menciona permissões adicionais individuais, não implementadas no MVP simplificado. Divergência corrigida em Regras de negócio (RN08/RN11) e Escopo do MVP; papéis fixos preservados. Autorização efetiva e isolamento serão testados em ATHZ. Revisão estática realizada; zero requisições.
