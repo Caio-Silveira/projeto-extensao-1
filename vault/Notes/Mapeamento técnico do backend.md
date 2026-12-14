@@ -265,3 +265,7 @@ Sete revisões locais; inicialmente zero requisições manuais. Eventuais lacuna
 - Critério local de exposição das portas atendido. Não equivale a varredura externa, auditoria de firewall ou aprovação de infraestrutura de produção. Revisar estes itens na implantação.
 
 Resultado: revisão local delimitada concluída; zero requisições manuais.
+
+### CONF-02 — Configuração da aplicação (revisão inicial)
+
+CORS local restrito, AJV removeAdditional=false, .env ignorado pelo Git. Handlers retornam erros genéricos em falhas inesperadas, mas registram objetos de exceção completos; revisar possível exposição de parâmetros SQL e dados pessoais nos logs. npm audit --omit=dev: quatro apontamentos moderados (@esbuild-kit/core-utils, @esbuild-kit/esm-loader, drizzle-kit, esbuild), zero altos/críticos. Avaliar cadeia de dependências e separação das ferramentas de migração do runtime antes de alterar versões. Rate limiting não configurado: avaliar na etapa de autenticação. Configuração de produção pendente. Revisão local não aprovada até tratar os achados. Zero requisições manuais.
