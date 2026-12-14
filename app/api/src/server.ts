@@ -9,7 +9,10 @@ import { salonRoutes } from "./modules/salons/presentation/salon.routes.js";
 import { schedulingRoutes } from "./modules/scheduling/presentation/scheduling.routes.js";
 import { serviceRoutes } from "./modules/services/presentation/service.routes.js";
 
-const app = Fastify({ logger: true });
+const app = Fastify({
+  logger: true,
+  ajv: { customOptions: { removeAdditional: false } },
+});
 
 await app.register(cors, {
   origin: ["http://localhost:3000", "http://127.0.0.1:3000"],

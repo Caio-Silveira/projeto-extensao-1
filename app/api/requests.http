@@ -1,11 +1,12 @@
-### P6 — PATCH service com corpo vazio (esperado 400)
-PATCH http://localhost:3333/services/00000000-0000-4000-8000-000000000000
+### P13 — Desativar serviço de teste criado por P11
+# Substitua SERVICE_TEST_ID pelo campo id do serviço Teste retornado em P12.
+PATCH http://localhost:3333/services/SERVICE_TEST_ID
 Content-Type: application/json
 
-{}
+{"active":false}
 
-### P7 — PUT working-hours com horário inválido (esperado 400)
-PUT http://localhost:3333/professionals/00000000-0000-4000-8000-000000000000/working-hours
+### P14 — Repetir criação com propriedade extra (esperado 400)
+POST http://localhost:3333/services/
 Content-Type: application/json
 
-[{"dayOfWeek":"MONDAY","startTime":"25:90","endTime":"10:00"}]
+{"name":"Teste Schema Extra","description":"Teste de rejeição de propriedade adicional","price":1000,"durationMinutes":30,"unexpected":true}

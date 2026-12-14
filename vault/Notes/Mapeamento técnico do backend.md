@@ -155,3 +155,25 @@ P1–P3 executados: P1 serviceId inválido retornou 400; P2 query obrigatória a
 ### WSTG-INFO-06 — Validação de parâmetros de rota
 
 P4 PATCH /services/:id com UUID inválido retornou 400; P5 PUT /professionals/:id/working-hours com UUID inválido retornou 400 e mensagem “Dados inválidos.”. Validação de parâmetros de rota confirmada antes da execução do handler.
+
+
+### WSTG-INFO-06 — Validação de corpo
+
+P6 PATCH /services/:id com corpo vazio retornou 400 (“Dados inválidos.”); P7 PUT /professionals/:id/working-hours com horário 25:90 retornou 400 (“Dados inválidos.”). Validação dos schemas de body confirmada; IDs válidos sintaticamente, mas inexistentes, foram usados para garantir rejeição na validação do corpo antes de qualquer mutação.
+
+
+### WSTG-INFO-06 — Validação de corpo POST
+
+P8 POST /professionals/invitations sem campo obrigatório retornou 400 (“Dados inválidos.”); P9 POST /professionals/invitations/accept com token fora do padrão de 64 caracteres hexadecimais retornou 400 (“Dados inválidos.”). Validação dos schemas de corpo POST confirmada; sem criação de convite.
+
+
+### WSTG-INFO-06 — Propriedades adicionais no body
+
+P10 token fora do padrão retornou 400. P11 POST /services/ com propriedade extra retornou 201, portanto não rejeitou a requisição. A inspeção mostrou schema com additionalProperties:false, mas Fastify foi inicializado sem configuração AJV explícita; o comportamento padrão remove propriedades adicionais antes da validação, o que explica o 201. A requisição provavelmente criou o serviço de teste “Teste” (price 1000, duration 30); confirmar e desativar esse registro antes de concluir. Decisão pendente: configurar AJV para removeAdditional:false e repetir P11 para exigir 400.
+
+
+### WSTG-INFO-06 — Correção de propriedades adicionais
+
+P12 confirmou a criação acidental do serviço “Teste” (preço 1000, duração 30 min, ativo). O usuário confirmou presença dos campos de auditoria e ID; ainda precisamos usar o id exato para desativá-lo. Ajustado Fastify AJV para removeAdditional:false, de modo que additionalProperties:false rejeite campos extras. Preparados P13 (PATCH active:false no serviço de teste) e P14 (repetição de POST com propriedade extra, esperado 400).
+
+P14 repetido com propriedade extra retornou 400 após configuração AJV removeAdditional:false: rejeição de campo adicional confirmada. P13 retornou 400, mas o requests.http ainda contém o literal SERVICE_TEST_ID; não considerar desativação concluída até confirmar se o ID real foi substituído e verificar active:false.
