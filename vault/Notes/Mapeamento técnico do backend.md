@@ -4,7 +4,7 @@
 
 - `WSTG-v42-INFO-06` — Inventário local concluído; produção pendente.
 - `WSTG-v42-INFO-07` — Mapeamento local concluído.
-- [/] `WSTG-v42-INFO-10` — Arquitetura: mapa local abaixo; infraestrutura de produção ainda não definida.
+- `WSTG-v42-INFO-10` — Mapa local concluído; produção pendente.
 
 ## Issues
 
@@ -226,3 +226,13 @@ Concorrência: criação de salão transacional; aceitação de convite bloqueia
 Pontos para verificação posterior: transition relê agendamento após bloquear profissional inicial, mas não verifica se profissional mudou durante espera (corrida com reagendamento); alterações de serviço/configurações não compartilham lock do profissional; cadastro e criação de salão têm consultas prévias sujeitas a concorrência. São hipóteses de revisão, não falhas reproduzidas. Transferir para testes de lógica de negócio/concorrência e tratamento de erros. Não confundir mapa concluído com segurança validada.
 
 Critérios de mapeamento local atendidos: fluxos principais, alternativas, acesso, transações, erros e concorrência. Nenhuma requisição manual adicional para INFO-07. Frontend e produção fora do mapa local atual.
+
+### INFO-10 — Arquitetura local verificada
+
+![[Arquitetura local do backend.excalidraw]]
+
+Fronteiras de confiança: cliente não confiável → API (schema, sessão e autorização); API → banco (credencial de conexão e consultas parametrizadas); isolamento lógico por salão dentro do mesmo banco. CORS não substitui autorização. Sessão opaca, hash no banco, cookie HttpOnly/SameSite=Lax/Secure em produção. Argon2 para senhas. Logs Fastify habilitados; revisar exposição de dados na etapa de configuração.
+
+Evidência operacional: ss confirmou API 127.0.0.1:3333 e PostgreSQL 127.0.0.1:5432; docker compose ps confirmou postgres:18 ativo e publicação somente loopback. Node v22.23.3. Dependências declaradas em api/package.json. Volume persistente postgres_data. Credencial padrão do compose restrita ao desenvolvimento; produção exige credenciais próprias. DATABASE_URL não coletada. Apenas .env.example da API rastreado entre arquivos de ambiente consultados no Git.
+
+Sem proxy, TLS, domínio, infraestrutura de produção ou serviços externos identificados no escopo local consultado. Backup/restore, observabilidade, configuração de produção e análise de dependências permanecem para etapas próprias. Frontend não auditado. Mapa local concluído; nenhuma requisição manual adicional necessária para INFO-10.
