@@ -177,3 +177,12 @@ P10 token fora do padrão retornou 400. P11 POST /services/ com propriedade extr
 P12 confirmou a criação acidental do serviço “Teste” (preço 1000, duração 30 min, ativo). O usuário confirmou presença dos campos de auditoria e ID; ainda precisamos usar o id exato para desativá-lo. Ajustado Fastify AJV para removeAdditional:false, de modo que additionalProperties:false rejeite campos extras. Preparados P13 (PATCH active:false no serviço de teste) e P14 (repetição de POST com propriedade extra, esperado 400).
 
 P14 repetido com propriedade extra retornou 400 após configuração AJV removeAdditional:false: rejeição de campo adicional confirmada. P13 retornou 400, mas o requests.http ainda contém o literal SERVICE_TEST_ID; não considerar desativação concluída até confirmar se o ID real foi substituído e verificar active:false.
+
+Consulta somente leitura ao PostgreSQL identificou o serviço criado pelo P11: id 4c839a75-d405-47dd-86a8-dddbb4d1133c, name Teste, price 1000, duration 30, active=true. P13 havia sido executado sem substituir o placeholder, portanto o 400 não desativou o serviço. requests.http corrigido com o UUID real; executar P13 novamente e confirmar active=false.
+
+P13 repetido com UUID correto retornou 200. Consulta read-only posterior ao PostgreSQL confirmou active=false para o serviço Teste (id 4c839a75-d405-47dd-86a8-dddbb4d1133c); preço 1000 e duração 30 min preservados. Registro de teste criado por P11 foi desativado com sucesso.
+
+
+### WSTG-INFO-06 — Datas, UUIDs e enumerações de agendamento
+
+P15 POST /scheduling/holds com data inválida retornou 400 (“Dados inválidos.”); P16 GET /scheduling/availability com professionalId em formato UUID inválido retornou 400; P17 PATCH /scheduling/appointments/:id/status com action fora do enum retornou 400. Validados os schemas de date, UUID opcional e enum de status, sem mutação.

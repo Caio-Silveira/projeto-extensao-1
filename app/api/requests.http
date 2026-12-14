@@ -1,12 +1,10 @@
-### P13 — Desativar serviço de teste criado por P11
-# Substitua SERVICE_TEST_ID pelo campo id do serviço Teste retornado em P12.
-PATCH http://localhost:3333/services/SERVICE_TEST_ID
+### P18 — startAt em formato inválido na criação de hold (esperado 400)
+POST http://localhost:3333/scheduling/holds
 Content-Type: application/json
 
-{"active":false}
-
-### P14 — Repetir criação com propriedade extra (esperado 400)
-POST http://localhost:3333/services/
-Content-Type: application/json
-
-{"name":"Teste Schema Extra","description":"Teste de rejeição de propriedade adicional","price":1000,"durationMinutes":30,"unexpected":true}
+{
+  "salonSlug": "salon-teste",
+  "serviceId": "00000000-0000-4000-8000-000000000001",
+  "date": "2026-12-15",
+  "startAt": "amanha as dez"
+}
