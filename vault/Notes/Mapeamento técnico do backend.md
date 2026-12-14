@@ -281,3 +281,31 @@ Revisão estática: nenhuma referência a plugin de arquivos estáticos, sendFil
 ### CONF-04 — Backups e arquivos antigos
 
 Inventário Git atual: migrations SQL esperadas, requests.http e .env.example; nenhum backup .bak/.old/.dump, arquivo de chave ou compactado identificado pelos padrões consultados. Busca no diretório API excluindo node_modules encontrou somente .env local e .env.example entre os padrões residuais. .env ignorado (evidência CONF-02); histórico consultado dos caminhos .env da API e .env.local web sem ocorrência rastreada. Busca de padrões de URI PostgreSQL e chave privada na árvore atual encontrou somente .env.example. Revisão amostral, não auditoria completa de segredos no histórico. requests.http e histórico de testes merecem revisão específica de credenciais/tokens antes de publicação. Nenhuma exclusão; zero requisições manuais.
+
+### CONF-05 — Interfaces administrativas
+
+Oito GET automatizados sem sessão: /admin, /dashboard, /swagger e /docs retornaram 404; /salons/me, /services/, /professionals/ e /scheduling/agenda retornaram 401. Revisão estática identificou autenticação nas rotas internas e verificações ADMIN nos serviços de salão, serviços e profissionais. Evidências INFO-06 reaproveitáveis. Critério de exposição anônima atendido nos caminhos amostrados; matriz de papéis, isolamento entre salões, operações de escrita e agenda serão avaliados em autorização. Frontend e produção fora do escopo local atual. Zero requisições manuais.
+
+### CONF-06 — Métodos HTTP
+
+Reaproveitadas evidências INFO-06: 28 rotas explícitas, 12 HEAD automáticas e OPTIONS curinga; CORS permite GET, HEAD, POST, PATCH, PUT e OPTIONS; HEAD /salons/me sem sessão 401. Revisão estática não identificou registro explícito de DELETE, TRACE ou rotas all. Dois retestes automatizados em /health: TRACE e DELETE retornaram 404. Critério local amostral atendido; não equivale a teste de todos os métodos em todas as rotas, nem de bypass de autorização ou method override. Avaliar autorização por operação e comportamento do proxy na implantação. Zero requisições manuais.
+
+### CONF-09 — Permissões de arquivos
+
+.env da API estava 664; restringido a 600 e confirmado por stat. PostgreSQL PGDATA 700, proprietário postgres. Arquivos de configuração pública 664 local/100644 Git; diretórios API e Git 775, revisão de usuários/grupos e implantação pendente. .env.local web observado 664, não alterado por escopo backend. Health do banco OK após ajuste. Zero requisições manuais.
+
+### Encerramento da revisão CONF local
+
+Sete revisões locais realizadas (01–06 e 09), com ressalvas: logs ainda sem reteste dinâmico de exceção, vulnerabilidade moderada de desenvolvimento, revisão de segredos históricos, autorização aprofundada e permissões de produção pendentes. CONF-07 e 10 dependem da implantação; CONF-08 e 11 sem aplicação identificada no escopo atual, reavaliar se arquitetura mudar. Não representa aprovação integral da segurança nem da produção.
+
+### Matriz WSTG-IDNT v4.2
+
+| ID | Critério de revisão local |
+|---|---|
+| IDNT-01 | Papéis e vínculos coerentes com RN08; escopo de cada papel definido |
+| IDNT-02 | Cadastro global com validação, identificação única e ausência de atribuição arbitrária de privilégios |
+| IDNT-03 | Convites com expiração, uso único e vínculo autorizado; revisar desativação |
+| IDNT-04 | Revisar diferenças de respostas de cadastro/login que permitam enumeração |
+| IDNT-05 | Revisar política de e-mail como identificador, normalização e restrições |
+
+Cinco revisões locais planejadas. Reaproveitar evidências existentes; delimitar testes dinâmicos necessários antes da execução. Zero requisições manuais inicialmente. Não representa aprovação.
