@@ -109,3 +109,12 @@ Segundo cliente fictício cadastrado (201), identidade consultada (200), agendam
 Cliente B: hold 201, confirmação 201, agendamentos próprios 200 contendo exclusivamente Cliente Isolamento B, agenda 200 sem registros. Evidência relatada pelo operador.
 
 Cliente A: K0 logout 204, K2 identidade 200, K3 exibiu somente Cliente Teste Final (cancelado), K4 agenda vazia, K5 logout 204. K1 e códigos K3/K4 não informados explicitamente. Leitura própria isolada nas duas contas testadas; alteração de objetos alheios e isolamento entre salões ainda não verificados.
+
+
+### WSTG-INFO-06 — Cancelamento indevido e isolamento entre salões
+
+Cliente A tentou cancelar agendamento do cliente B (L2: 404); L3: 204; L4 e L5: 200. Operador confirmou que o agendamento B permaneceu confirmado.
+
+Salões fictícios: M0: 204; M1–M3: 201; M4 exibiu somente Serviço Auditoria A; M5: 204; M6–M9 relatados como bem-sucedidos, sem códigos individuais; operador confirmou que M9 exibiu exclusivamente o serviço do próprio salão B. M10: 404 ao tentar alterar serviço A com sessão B; M13 confirmou preço original 1000; M14: 204. Evidências relatadas pelo operador.
+
+Revisão: os cenários de invalidação e alteração indevida testados passaram. Permanecem pendentes cobertura completa de parâmetros e métodos implícitos conforme inventário anterior. Infraestrutura de produção indisponível. INFO-06 permanece em andamento; não equivale a auditoria completa de autorização.
