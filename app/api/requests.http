@@ -1,17 +1,21 @@
 @base = http://127.0.0.1:3333
 
-### B0 — Login cliente de teste
+### S0 — Login cliente fictício
 # @prompt auditClientPassword
+# @name auditSessionLogin
 POST {{base}}/auth/login
 Content-Type: application/json
 
 {"email":"cliente-final-1412@example.com","password":"{{auditClientPassword}}"}
 
-### B1 — Agenda do cliente: conferir corpo da resposta
-GET {{base}}/scheduling/agenda
+### S1 — Sessão antes do logout (200)
+GET {{base}}/auth/me
 
-### B2 — Agendamentos próprios: comparar com B1
-GET {{base}}/scheduling/appointments/me
-
-### B3 — Logout
+### S2 — Logout (204)
 POST {{base}}/auth/logout
+
+### S3 — Sessão original após logout (401)
+# Copie localmente apenas o valor do cookie session de S0, sem compartilhar no chat.
+# @prompt originalTestSession
+GET {{base}}/auth/me
+Cookie: session={{originalTestSession}}

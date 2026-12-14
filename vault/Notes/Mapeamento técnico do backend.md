@@ -2,7 +2,7 @@
 
 ## Tasks
 
-- [/] `WSTG-v42-INFO-06` — Pontos de entrada: inventário estático abaixo; conferir respostas, cabeçalhos e parâmetros em execução.
+- [/] `WSTG-v42-INFO-06` — Inventário dos pontos de entrada locais; concluir verificações pendentes antes de avançar.
 - [/] `WSTG-v42-INFO-07` — Fluxos: mapa inicial abaixo; detalhar caminhos alternativos e concorrência.
 - [/] `WSTG-v42-INFO-10` — Arquitetura: mapa local abaixo; infraestrutura de produção ainda não definida.
 
@@ -89,3 +89,11 @@ Login realizado; HttpOnly e SameSite=Lax confirmados pelo operador. C1 auth/me 2
 ### WSTG-INFO-06 — Sessão administrador (REST Client)
 
 A0 login e A1–A6 (auth/me, salons/me, services, professionals, appointments/me, agenda): 200. A7 logout: 204. A8 auth/me após logout: 401. Resultados relatados pelo operador; corpo das respostas e atributos do cookie administrativo não conferidos.
+
+### WSTG-INFO-06 — Escopo da agenda do cliente
+
+B0 login 200; B1 agenda sem registros visíveis (status não informado nesta rodada); B2 agendamentos próprios exibiu um registro do cliente fictício Cliente Teste Final, com IDs, período, preço, status e metadados; B3 logout 204. Evidência relatada pelo operador. Não comprova isolamento entre clientes ou salões sem massa de teste comparativa.
+
+### Cobertura parcial do inventário INFO-06
+
+Inventário local de 28 rotas explícitas, entradas estáticas e amostras de respostas, autenticação, cabeçalhos e métodos implícitos registrado. Conclusão limitada ao levantamento local, não à conformidade de segurança. Reutilização de sessão após logout, isolamento entre clientes/salões, cobertura completa de parâmetros e métodos implícitos e infraestrutura de produção devem ser verificadas antes de avançar, exceto infraestrutura de produção ainda indisponível.
