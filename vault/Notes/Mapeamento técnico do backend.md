@@ -137,3 +137,21 @@ CORS validado: N1/N2 retornaram 204 com GET, HEAD, POST, PATCH, PUT e OPTIONS ap
 HEAD O1–O12: operador relatou 200 em O1–O4, O6, O9–O11; 404 em O5, O7 e O8; 400 em O12. Todas as respostas sem corpo. Estado de autenticação durante a bateria não confirmado; resultados de rotas protegidas ainda inconclusivos quanto à autorização.
 
 O13 GET /auth/me: operador relatou resposta OK com user ID, indicando sessão autenticada no momento do diagnóstico. Isso não prova isoladamente que a mesma sessão estava ativa durante O1–O12; confirmar continuidade do cookie/sessão para interpretar os 200 em rotas protegidas.
+
+Próximo teste pendente: HEAD /salons/me sem cookie, para confirmar resposta 401 e ausência de corpo quando não há sessão. A bateria O1–O12 segue parcialmente validada; autenticação durante a execução foi inferida, não confirmada.
+
+O14 inicial retornou 200; isso indica que a requisição ainda chegou autenticada (cookie persistido pelo REST Client é uma hipótese provável), portanto não valida o cenário sem sessão. Repetir O14 com @no-cookie-jar para impedir envio automático de cookies.
+
+O14 HEAD /salons/me com @no-cookie-jar retornou 401, confirmando rejeição da rota protegida sem cookie. O primeiro O14 sem essa diretiva retornou 200 por provável reutilização automática de sessão. Autorização HEAD sem sessão validada.
+
+Próxima bateria preparada: P1 serviceId inválido em query de profissionais públicos; P2 parâmetros obrigatórios ausentes em availability; P3 formato de date inválido. Requisições somente GET e sem mutação esperada; validar respostas 400.
+
+
+### WSTG-INFO-06 — Validação de query
+
+P1–P3 executados: P1 serviceId inválido retornou 400; P2 query obrigatória ausente retornou 400; P3 date inválida retornou 400. Validações de query confirmadas sem mutação.
+
+
+### WSTG-INFO-06 — Validação de parâmetros de rota
+
+P4 PATCH /services/:id com UUID inválido retornou 400; P5 PUT /professionals/:id/working-hours com UUID inválido retornou 400 e mensagem “Dados inválidos.”. Validação de parâmetros de rota confirmada antes da execução do handler.
