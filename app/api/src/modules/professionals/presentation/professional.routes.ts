@@ -42,7 +42,7 @@ export async function professionalRoutes(app: FastifyInstance) {
       return reply.code(400).send({ message: "Dados inválidos." });
     }
 
-    request.log.error(error);
+    request.log.error("Falha interna durante a requisição.");
 
     return reply.code(500).send({
       message: "Erro interno do servidor.",

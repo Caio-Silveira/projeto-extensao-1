@@ -47,7 +47,7 @@ export async function authRoutes(app: FastifyInstance) {
       });
     }
 
-    request.log.error(error);
+    request.log.error("Falha interna durante a requisição.");
 
     return reply.code(500).send({
       message: "Erro interno do servidor.",

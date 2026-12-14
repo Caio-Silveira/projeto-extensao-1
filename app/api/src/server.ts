@@ -10,7 +10,13 @@ import { schedulingRoutes } from "./modules/scheduling/presentation/scheduling.r
 import { serviceRoutes } from "./modules/services/presentation/service.routes.js";
 
 const app = Fastify({
-  logger: true,
+  logger: {
+    redact: [
+      "req.headers.cookie",
+      "req.headers.authorization",
+      "res.headers['set-cookie']",
+    ],
+  },
   ajv: { customOptions: { removeAdditional: false } },
 });
 
@@ -50,7 +56,7 @@ app.get("/db-health", async () => {
   return { status: "ok" };
 });
 
-app.listen({ port: 3333 }).catch((error) => {
-  app.log.error(error);
+app.listen({ port: 3333 }).catch(() => {
+  app.log.error("Falha ao iniciar a API.");
   process.exit(1);
 });

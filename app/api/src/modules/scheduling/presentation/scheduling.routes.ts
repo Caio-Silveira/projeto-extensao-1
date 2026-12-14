@@ -22,7 +22,7 @@ export async function schedulingRoutes(app: FastifyInstance) {
     if (codes[message]) return reply.code(codes[message]).send({ message });
     if ("validation" in (error as object))
       return reply.code(400).send({ message: "Dados inválidos." });
-    request.log.error(error);
+    request.log.error("Falha interna durante a requisição.");
     return reply.code(500).send({ message: "Erro interno." });
   });
   app.post<{ Body: AvailabilityQuery & { startAt: string } }>(

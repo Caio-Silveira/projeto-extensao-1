@@ -269,3 +269,11 @@ Resultado: revisão local delimitada concluída; zero requisições manuais.
 ### CONF-02 — Configuração da aplicação (revisão inicial)
 
 CORS local restrito, AJV removeAdditional=false, .env ignorado pelo Git. Handlers retornam erros genéricos em falhas inesperadas, mas registram objetos de exceção completos; revisar possível exposição de parâmetros SQL e dados pessoais nos logs. npm audit --omit=dev: quatro apontamentos moderados (@esbuild-kit/core-utils, @esbuild-kit/esm-loader, drizzle-kit, esbuild), zero altos/críticos. Avaliar cadeia de dependências e separação das ferramentas de migração do runtime antes de alterar versões. Rate limiting não configurado: avaliar na etapa de autenticação. Configuração de produção pendente. Revisão local não aprovada até tratar os achados. Zero requisições manuais.
+
+### CONF-02 — Ajustes e reteste
+
+Drizzle Kit e @types/pg movidos para devDependencies, sem downgrade ou nova biblioteca. Lockfile atualizado. npm audit --omit=dev: zero vulnerabilidades; cadeia esbuild moderada permanece como risco de desenvolvimento, não corrigida por essa separação. Logs de exceções substituídos por mensagem genérica; redaction de cookie, authorization e set-cookie configurada. TypeScript e Biome de src/package.json aprovados; check global falhou somente por formatação de três JSON gerados pelo Drizzle, preservados. Dois health checks HTTP 200. Não houve teste dinâmico de exceção com dados sensíveis; revisão estática do ajuste concluída. Produção e diagnóstico seguro de erros pendentes. Zero requisições manuais.
+
+### CONF-03 — Exposição de arquivos
+
+Revisão estática: nenhuma referência a plugin de arquivos estáticos, sendFile, createReadStream ou readFile no código-fonte da API. Oito GET automatizados para /.env, /.env.example, /package.json, /package-lock.json, /src/server.ts, /drizzle/meta/_journal.json, /.git/config e /server.ts.bak retornaram HTTP 404. Critério local atendido para os caminhos amostrados; não constitui enumeração exaustiva. Reavaliar frontend, proxy e servidor de produção quando implantados. Zero requisições manuais.
