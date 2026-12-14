@@ -2,7 +2,7 @@
 
 ## Tasks
 
-- [/] `WSTG-v42-INFO-06` — Reaberto para concluir verificações locais de CORS, métodos e parâmetros. Produção bloqueada.
+- `WSTG-v42-INFO-06` — Inventário local concluído; produção pendente.
 - [/] `WSTG-v42-INFO-07` — Fluxos: mapa inicial abaixo; detalhar caminhos alternativos e concorrência.
 - [/] `WSTG-v42-INFO-10` — Arquitetura: mapa local abaixo; infraestrutura de produção ainda não definida.
 
@@ -192,3 +192,9 @@ P18: startAt fora do formato date-time retornou 400 — Dados inválidos, confor
 P19–P23 retornaram 400 conforme esperado: intervalo inválido, salão sem campos obrigatórios, preço negativo, bloqueio incompleto e token de reagendamento inválido.
 
 P24–P28 retornaram 400: duração zero, nome curto, modo de confirmação inválido, antecedência negativa e dia da semana inválido.
+
+### Encerramento do inventário local INFO-06
+
+28 rotas explícitas, 12 HEAD e OPTIONS curinga inventariados. Entradas, métodos, autenticação, cookies e amostras de cabeçalhos/respostas registrados. CORS corrigido e retestado. P29–P32 não executados: transferidos para validação de entrada/testes funcionais. Revisar schemas que aceitam propriedades adicionais na etapa de validação de entrada; autorização, sessão e isolamento aprofundados nas categorias correspondentes. HTTPS e infraestrutura de produção pendentes por indisponibilidade do ambiente. Nenhuma requisição manual adicional exigida para o inventário local. Não equivale à conclusão da auditoria de segurança.
+
+Próxima etapa INFO-07: mapear caminhos e fluxos, incluindo alternativas, falhas e concorrência; definir critérios de conclusão antes de executar testes.
