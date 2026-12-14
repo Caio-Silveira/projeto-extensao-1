@@ -256,3 +256,12 @@ Fonte: https://owasp.org/www-project-web-security-testing-guide/v42/4-Web_Applic
 | CONF-11 | Cloud storage: não identificado; reavaliar na implantação |
 
 Sete revisões locais; inicialmente zero requisições manuais. Eventuais lacunas dinâmicas serão delimitadas antes da execução. Matriz de planejamento, não resultado de aprovação.
+
+### CONF-01 — Infraestrutura local
+
+- ss -ltnp: API TCP 3333 e banco TCP 5432 escutam exclusivamente em 127.0.0.1 nas portas verificadas.
+- docker compose ps / port: PostgreSQL 18 ativo, publicação 127.0.0.1:5432.
+- Duas consultas automatizadas GET /health e /db-health retornaram status ok.
+- Critério local de exposição das portas atendido. Não equivale a varredura externa, auditoria de firewall ou aprovação de infraestrutura de produção. Revisar estes itens na implantação.
+
+Resultado: revisão local delimitada concluída; zero requisições manuais.
