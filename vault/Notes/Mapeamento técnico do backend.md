@@ -123,3 +123,8 @@ Revisão: os cenários de invalidação e alteração indevida testados passaram
 ### WSTG-INFO-06 — Revisão final do inventário local
 
 Revisão estática das 28 rotas explícitas (12 GET) e parâmetros declarados. Fastify instalado confirma exposeHeadRoutes=true e geração HEAD para GET em instância isolada; 12 HEAD correspondentes previstos. Plugin CORS registra OPTIONS *; preflight já observado em /health. Total inventariado: 28 explícitas, 12 HEAD geradas e uma rota OPTIONS curinga. Não foram exercitadas individualmente todas as combinações de parâmetros e HEAD; transferir validação aprofundada para testes específicos. CORS usa métodos padrão GET,HEAD,POST: revisar compatibilidade de PATCH/PUT com frontend cross-origin. Produção e TLS não avaliados. Encerramento limitado ao objetivo de identificação dos pontos de entrada locais, não certificação de segurança.
+
+
+### WSTG-INFO-06 — Correção CORS
+
+INFO-06 reaberta: N1 e N2 retornaram 204, mas CORS anunciava apenas GET, HEAD e POST. PATCH e PUT ausentes; Content-Type permitido. Ajustado src/server.ts para explicitar GET, HEAD, POST, PATCH, PUT e OPTIONS, preservando origens e credenciais. Reteste pendente.

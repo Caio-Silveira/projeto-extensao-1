@@ -1,11 +1,5 @@
-### N1 — CORS preflight PATCH
+### N3 — CORS origem não autorizada
 OPTIONS http://localhost:3333/salons/settings
-Origin: http://localhost:3000
+Origin: https://example.invalid
 Access-Control-Request-Method: PATCH
-Access-Control-Request-Headers: content-type
-
-### N2 — CORS preflight PUT
-OPTIONS http://localhost:3333/professionals/test/working-hours
-Origin: http://localhost:3000
-Access-Control-Request-Method: PUT
 Access-Control-Request-Headers: content-type
