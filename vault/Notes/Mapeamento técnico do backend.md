@@ -329,3 +329,7 @@ Revisão estática: convite criado por administrador, token aleatório de 32 byt
 ### IDNT-03 — Correções
 
 Implementadas revogação por ID com escopo do salão e registro revokedAt; aceite rejeita convite revogado. Desativação sob lock do profissional, impede agendamentos pendentes/confirmados ainda não encerrados e holds válidos; desativa perfil e vínculo na mesma transação. Migration 0002 aplicada; TypeScript e Biome passaram. Sem novas dependências. Testes dinâmicos de convite e desativação pendentes; revisar cobertura de concorrência e autorização.
+
+### IDNT-03 — Reteste parcial
+
+Execução local pelo usuário: 6 verificações aprovadas, zero falhas (identificador 6532c8c7). Preparação do salão, aceite simultâneo, reutilização, revogação, rejeição de convite revogado e desativação sem impedimentos. Evidência: resumo do terminal. Pendentes: expiração, desativação com impedimentos, conferência do banco e limpeza dos dados fictícios.
