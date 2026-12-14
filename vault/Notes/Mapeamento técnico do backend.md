@@ -317,3 +317,11 @@ Enum membership_role contém ADMIN e PROFESSIONAL; cliente é vínculo separado 
 ### IDNT-02 — Cadastro de usuários
 
 Revisão estática: cadastro global, e-mail normalizado trim/lowercase e UNIQUE no banco, Argon2id, conta sem atribuição de membership. Achados: precheck de e-mail não resolve concorrência (UNIQUE impede duplicação, mas erro pode virar 500); criação de usuário e sessão em operações separadas pode deixar conta criada sem sessão em caso de falha. Verificação de posse do e-mail/telefone não implementada; avaliar necessidade conforme risco e escopo, sem presumir identidade verificada. Resposta de e-mail existente será avaliada em IDNT-04. Revisão realizada, correções e testes pendentes.
+
+### IDNT-02 — Correções e reteste
+
+Cadastro e sessão na mesma transação Drizzle; conflito de e-mail tratado por ON CONFLICT DO NOTHING e erro EMAIL_ALREADY_EXISTS. TypeScript, Biome auth e health aprovados. Teste concorrente executado pelo usuário: HTTP 409 e 201; consulta PostgreSQL confirmou uma conta e uma sessão. Rollback por falha de inserção da sessão não foi induzido. Verificação de posse de contato permanece pendente de decisão; enumeração segue IDNT-04. Registro fictício do teste pendente de limpeza.
+
+### IDNT-03 — Provisionamento de contas
+
+Revisão estática: convite criado por administrador, token aleatório de 32 bytes, hash SHA-256 armazenado, validade 24h. Aceitação em transação com lock no convite e usuário, verifica uso anterior, expiração, usuário e salão ativos e vínculo ADMIN ativo do emissor. Cria membership PROFESSIONAL e perfil, marca aceite na mesma transação. Restrição única impede segundo vínculo interno. Convite ao portador conforme compartilhamento manual aprovado; não comprova identidade do destinatário. Revogação explícita de convite e desativação de profissional não identificadas nas rotas atuais; pendências de ciclo de vida. Testes dinâmicos de expiração, reutilização e concorrência ainda não comprovados nesta revisão. Nenhuma alteração de código.
