@@ -13,7 +13,7 @@ GET http://localhost:3333/scheduling/availability
 @first = 2026-12-15T12:00:00Z
 @second = 2026-12-15T14:00:00Z
 @secondEnd = 2026-12-15T15:00:00Z
-@clientEmail = clientea81201499e@example.com
+@clientEmail = cliente-final-1412@example.com
 @adminEmail = admina81201499e@example.com
 
 ### 1. Disponibilidade — 200; ajuste horários conforme retorno
@@ -31,6 +31,13 @@ POST {{base}}/scheduling/holds
 Content-Type: application/json
 
 {"salonSlug":"{{slug}}","serviceId":"{{service}}","date":"{{date}}","startAt":"{{first}}","professionalId":"{{professional}}"}
+
+### 4a. Cadastro cliente fictício — 201
+# @prompt clientPassword
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"name":"Cliente Teste Final","email":"{{clientEmail}}","phone":"11900000000","password":"{{clientPassword}}"}
 
 ### 4. Login cliente — 200
 # @prompt clientPassword
