@@ -69,3 +69,15 @@ Evidência: src/server.ts e src/modules/*/presentation/*.routes.ts; serviços ap
 - Salão → vínculo administrativo e configurações; serviços e profissionais usam vínculo para delimitar salão. Convite aleatório com hash e validade de 24h; aceitação autenticada.
 - Disponibilidade pública → hold temporário → confirmação autenticada; reagendamento usa token de hold e ID do agendamento. Repositório usa transações e locks; agenda filtra vínculo/propriedade; mudanças de status registram histórico.
 - Bloqueio administrativo → validação de profissional/salão → transação e verificação de conflitos.
+
+### WSTG-INFO-06 — Execução local
+
+28 rotas consultadas sem sessão, com corpo vazio nas mutações e parâmetros de caminho de teste. Resultado: 5 × 200, 1 × 204, 6 × 401, 16 × 400; nenhum 5xx. GET /health e /db-health: 200. GET /auth/me, /salons/me, /services/, /professionals/, /scheduling/appointments/me e /scheduling/agenda: 401. Logout: 204. Respostas de erro JSON; mensagens de autenticação variam. Cabeçalhos observados em health e auth/me: Vary: Origin, Access-Control-Allow-Credentials: true, Content-Type JSON.
+
+Limite: 400 demonstra rejeição da entrada vazia, não autorização. Ainda faltam entradas válidas sem sessão, sessão autenticada, cookies e métodos implícitos. Task permanece em andamento.
+
+### WSTG-INFO-06 — Segunda rodada
+
+Sem sessão, nove operações com entradas aceitas pela validação retornaram 401: criação de bloqueio, alteração de status, vínculo profissional-serviço, edição de serviço, configurações do salão, criação e aceitação de convite, confirmação e reagendamento. HEAD /health: 200; OPTIONS /health: 204 com origem local autorizada e sem cabeçalho de permissão para origem externa; TRACE /health: 404. Não constitui validação completa de CORS ou autorização.
+
+Testes autenticados e atributos reais dos cookies ainda pendentes; execução automatizada não autorizada pela ferramenta.
