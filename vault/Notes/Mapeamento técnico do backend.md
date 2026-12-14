@@ -2,7 +2,7 @@
 
 ## Tasks
 
-- [/] `WSTG-v42-INFO-06` — Inventário dos pontos de entrada locais; concluir verificações pendentes antes de avançar.
+- [x] `WSTG-v42-INFO-06` — Inventário dos pontos de entrada do backend local concluído; testes aprofundados e produção fora deste encerramento.
 - [/] `WSTG-v42-INFO-07` — Fluxos: mapa inicial abaixo; detalhar caminhos alternativos e concorrência.
 - [/] `WSTG-v42-INFO-10` — Arquitetura: mapa local abaixo; infraestrutura de produção ainda não definida.
 
@@ -118,3 +118,8 @@ Cliente A tentou cancelar agendamento do cliente B (L2: 404); L3: 204; L4 e L5: 
 Salões fictícios: M0: 204; M1–M3: 201; M4 exibiu somente Serviço Auditoria A; M5: 204; M6–M9 relatados como bem-sucedidos, sem códigos individuais; operador confirmou que M9 exibiu exclusivamente o serviço do próprio salão B. M10: 404 ao tentar alterar serviço A com sessão B; M13 confirmou preço original 1000; M14: 204. Evidências relatadas pelo operador.
 
 Revisão: os cenários de invalidação e alteração indevida testados passaram. Permanecem pendentes cobertura completa de parâmetros e métodos implícitos conforme inventário anterior. Infraestrutura de produção indisponível. INFO-06 permanece em andamento; não equivale a auditoria completa de autorização.
+
+
+### WSTG-INFO-06 — Revisão final do inventário local
+
+Revisão estática das 28 rotas explícitas (12 GET) e parâmetros declarados. Fastify instalado confirma exposeHeadRoutes=true e geração HEAD para GET em instância isolada; 12 HEAD correspondentes previstos. Plugin CORS registra OPTIONS *; preflight já observado em /health. Total inventariado: 28 explícitas, 12 HEAD geradas e uma rota OPTIONS curinga. Não foram exercitadas individualmente todas as combinações de parâmetros e HEAD; transferir validação aprofundada para testes específicos. CORS usa métodos padrão GET,HEAD,POST: revisar compatibilidade de PATCH/PUT com frontend cross-origin. Produção e TLS não avaliados. Encerramento limitado ao objetivo de identificação dos pontos de entrada locais, não certificação de segurança.
