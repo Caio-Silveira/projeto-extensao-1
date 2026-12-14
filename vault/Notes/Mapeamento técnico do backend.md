@@ -198,3 +198,21 @@ P24–P28 retornaram 400: duração zero, nome curto, modo de confirmação inv�
 28 rotas explícitas, 12 HEAD e OPTIONS curinga inventariados. Entradas, métodos, autenticação, cookies e amostras de cabeçalhos/respostas registrados. CORS corrigido e retestado. P29–P32 não executados: transferidos para validação de entrada/testes funcionais. Revisar schemas que aceitam propriedades adicionais na etapa de validação de entrada; autorização, sessão e isolamento aprofundados nas categorias correspondentes. HTTPS e infraestrutura de produção pendentes por indisponibilidade do ambiente. Nenhuma requisição manual adicional exigida para o inventário local. Não equivale à conclusão da auditoria de segurança.
 
 Próxima etapa INFO-07: mapear caminhos e fluxos, incluindo alternativas, falhas e concorrência; definir critérios de conclusão antes de executar testes.
+
+### INFO-07 — Caminhos de execução (análise estática)
+
+| Fluxo | Caminho principal | Alternativas e decisões |
+|---|---|---|
+| Cadastro/login/sessão | Usuário → credenciais → sessão → cookie | Email duplicado, usuário inativo, senha inválida, sessão ausente/expirada; logout exclui sessão |
+| Salão | Usuário sem vínculo → salão + configurações + vínculo ADMIN em transação | Vínculo existente, slug duplicado, salão inexistente/inativo; configurações exigem ADMIN |
+| Serviços | ADMIN → salão → criar/listar/editar | Sem papel, salão inativo, serviço inexistente ou de outro salão; consulta pública somente ativos |
+| Profissionais | ADMIN → convite → aceitação autenticada em transação | Convite inválido/usado/expirado, usuário ou salão inválido, administrador inválido, vínculo existente; associação exige serviço do salão; horários rejeitam período invertido e permitem lista vazia |
+| Disponibilidade | Salão/serviço/profissional ativos → horários locais → slots futuros | Profissional específico ou qualquer; excluir conflitos com agendamentos ativos, holds válidos e bloqueios |
+| Hold | Candidatos → lock do profissional → reconsulta → reserva de cinco minutos | Candidato indisponível: próximo candidato; nenhum disponível: SLOT_UNAVAILABLE |
+| Confirmação | Token → lock → contexto ativo → cliente ativo → remover hold → revalidar slot → criar agendamento e histórico | Hold expirado, contexto/duração alterados, cliente bloqueado, conflito; status automático ou pendente; rollback em falha |
+| Reagendamento | Mesmo fluxo de confirmação + locks ordenados dos profissionais → atualizar agendamento e histórico | Original inexistente/alterado, propriedade/salão/serviço divergentes, status ou antecedência inválidos; preço preservado; rollback preserva original |
+| Agenda | Consulta própria por cliente ou interna por vínculo | ADMIN do salão ou profissional atribuído; ausência de vínculo resulta em lista vazia |
+| Status | Transação → verificar papel, propriedade, estado e horário → atualizar + histórico | Cancelamento por ADMIN ou cliente próprio; confirmação por ADMIN; conclusão/no-show por ADMIN ou profissional atribuído; transição inválida rejeitada |
+| Bloqueio | Período futuro válido → lock → ADMIN do salão → verificar conflitos → inserir | Período inválido, profissional inacessível, agendamento/hold conflitante |
+
+Evidência: application/*.service.ts e infrastructure/*.repository.ts dos cinco módulos. Mapeamento estático; não comprova execução de todos os ramos. Revisar tratamento HTTP e pontos de concorrência restantes antes de encerrar INFO-07. Nenhuma nova requisição manual nesta análise.
