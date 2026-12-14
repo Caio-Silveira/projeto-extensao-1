@@ -325,3 +325,7 @@ Cadastro e sessão na mesma transação Drizzle; conflito de e-mail tratado por 
 ### IDNT-03 — Provisionamento de contas
 
 Revisão estática: convite criado por administrador, token aleatório de 32 bytes, hash SHA-256 armazenado, validade 24h. Aceitação em transação com lock no convite e usuário, verifica uso anterior, expiração, usuário e salão ativos e vínculo ADMIN ativo do emissor. Cria membership PROFESSIONAL e perfil, marca aceite na mesma transação. Restrição única impede segundo vínculo interno. Convite ao portador conforme compartilhamento manual aprovado; não comprova identidade do destinatário. Revogação explícita de convite e desativação de profissional não identificadas nas rotas atuais; pendências de ciclo de vida. Testes dinâmicos de expiração, reutilização e concorrência ainda não comprovados nesta revisão. Nenhuma alteração de código.
+
+### IDNT-03 — Correções
+
+Implementadas revogação por ID com escopo do salão e registro revokedAt; aceite rejeita convite revogado. Desativação sob lock do profissional, impede agendamentos pendentes/confirmados ainda não encerrados e holds válidos; desativa perfil e vínculo na mesma transação. Migration 0002 aplicada; TypeScript e Biome passaram. Sem novas dependências. Testes dinâmicos de convite e desativação pendentes; revisar cobertura de concorrência e autorização.

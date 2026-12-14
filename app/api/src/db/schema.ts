@@ -397,6 +397,7 @@ export const professionalInvitations = pgTable("professional_invitations", {
   tokenHash: text("token_hash").notNull().unique(),
   description: text("description").notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
   acceptedAt: timestamp("accepted_at", { withTimezone: true }),
   acceptedBy: uuid("accepted_by").references(() => users.id),
   createdAt: timestamp("created_at", { withTimezone: true })

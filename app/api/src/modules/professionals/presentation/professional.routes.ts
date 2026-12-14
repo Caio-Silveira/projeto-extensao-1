@@ -30,6 +30,7 @@ export async function professionalRoutes(app: FastifyInstance) {
       case "SERVICE_NOT_FOUND":
         return reply.code(404).send({ message: error.message });
 
+      case "PROFESSIONAL_BUSY":
       case "INVITE_INVALID":
       case "MEMBERSHIP_ALREADY_EXISTS":
         return reply.code(409).send({ message: error.message });
@@ -102,6 +103,28 @@ export async function professionalRoutes(app: FastifyInstance) {
             request.body.token,
           ),
         ),
+  );
+  app.patch<{ Params: { id: string } }>(
+    "/invitations/:id/revoke",
+    { schema: { params: professionalParams } },
+    async (request, reply) => {
+      await professionalService.revoke(
+        await authenticate(request.cookies.session),
+        request.params.id,
+      );
+      return reply.code(204).send();
+    },
+  );
+  app.patch<{ Params: { id: string } }>(
+    "/:id/deactivate",
+    { schema: { params: professionalParams } },
+    async (request, reply) => {
+      await professionalService.deactivate(
+        await authenticate(request.cookies.session),
+        request.params.id,
+      );
+      return reply.code(204).send();
+    },
   );
   app.get<{ Params: { slug: string }; Querystring: { serviceId?: string } }>(
     "/public/:slug",

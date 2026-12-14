@@ -25,9 +25,40 @@ export const professionalRepository = {
     description: string,
     expiresAt: Date,
   ) {
-    await db
+    return db
       .insert(professionalInvitations)
-      .values({ salonId, createdBy, tokenHash, description, expiresAt });
+      .values({ salonId, createdBy, tokenHash, description, expiresAt })
+      .returning({ id: professionalInvitations.id });
+  },
+  async revoke(salonId: string, id: string) {
+    const result = await db.execute(
+      sql`UPDATE professional_invitations SET revoked_at=now() WHERE id=${id} AND salon_id=${salonId} AND accepted_at IS NULL AND revoked_at IS NULL RETURNING id`,
+    );
+    if (!result.rows.length) throw new Error("INVITE_INVALID");
+  },
+  async deactivate(salonId: string, id: string) {
+    await db.transaction(async (tx) => {
+      const result = await tx.execute(
+        sql`SELECT p.membership_id FROM professionals p JOIN salon_memberships m ON m.id=p.membership_id WHERE p.id=${id} AND m.salon_id=${salonId} FOR UPDATE OF p`,
+      );
+      const row = result.rows[0];
+      if (!row) throw new Error("PROFESSIONAL_NOT_FOUND");
+      const pending = await tx.execute(
+        sql`SELECT id FROM appointments WHERE professional_id=${id} AND end_at>now() AND status IN ('PENDING','CONFIRMED') LIMIT 1`,
+      );
+      const holds = await tx.execute(
+        sql`SELECT id FROM slot_holds WHERE professional_id=${id} AND expires_at>now() LIMIT 1`,
+      );
+      if (pending.rows.length || holds.rows.length)
+        throw new Error("PROFESSIONAL_BUSY");
+      await tx
+        .update(professionals)
+        .set({ active: false, updatedAt: new Date() })
+        .where(eq(professionals.id, id));
+      await tx.execute(
+        sql`UPDATE salon_memberships SET active=false, updated_at=now() WHERE id=${row.membership_id}`,
+      );
+    });
   },
   async accept(userId: string, tokenHash: string) {
     return db.transaction(async (tx) => {
@@ -36,7 +67,12 @@ export const professionalRepository = {
         .from(professionalInvitations)
         .where(eq(professionalInvitations.tokenHash, tokenHash))
         .for("update");
-      if (!invite || invite.acceptedAt || invite.expiresAt <= new Date())
+      if (
+        !invite ||
+        invite.revokedAt ||
+        invite.acceptedAt ||
+        invite.expiresAt <= new Date()
+      )
         throw new Error("INVITE_INVALID");
       const [user] = await tx
         .select()

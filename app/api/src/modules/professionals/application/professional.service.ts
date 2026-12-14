@@ -47,14 +47,20 @@ export const professionalService = {
     const salonId = await requireAdmin(adminId);
     const token = randomBytes(32).toString("hex");
     const expiresAt = new Date(Date.now() + 86400000);
-    await professionalRepository.invite(
+    const [invite] = await professionalRepository.invite(
       salonId,
       adminId,
       createHash("sha256").update(token).digest("hex"),
       description,
       expiresAt,
     );
-    return { token, expiresAt };
+    return { id: invite?.id, token, expiresAt };
+  },
+  async revoke(userId: string, id: string) {
+    return professionalRepository.revoke(await requireAdmin(userId), id);
+  },
+  async deactivate(userId: string, id: string) {
+    return professionalRepository.deactivate(await requireAdmin(userId), id);
   },
   accept(userId: string, token: string) {
     return professionalRepository.accept(
