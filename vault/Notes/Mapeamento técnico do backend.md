@@ -333,3 +333,7 @@ Implementadas revogação por ID com escopo do salão e registro revokedAt; acei
 ### IDNT-03 — Reteste parcial
 
 Execução local pelo usuário: 6 verificações aprovadas, zero falhas (identificador 6532c8c7). Preparação do salão, aceite simultâneo, reutilização, revogação, rejeição de convite revogado e desativação sem impedimentos. Evidência: resumo do terminal. Pendentes: expiração, desativação com impedimentos, conferência do banco e limpeza dos dados fictícios.
+
+### IDNT-03 — Reteste complementar
+
+Usuário informou 4 verificações aprovadas e zero falhas: convite expirado, bloqueio de desativação com hold ativo e preservação do perfil e vínculo ativos. Seis cenários planejados cobertos, conforme resultados informados. Conferência complementar do banco, limpeza de dados fictícios e teste específico com agendamento ativo pendentes.
