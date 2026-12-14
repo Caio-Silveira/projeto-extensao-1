@@ -1,14 +1,22 @@
 # Mapeamento técnico do backend
 
-- [/] **09:08** — `WSTG-v42-INFO-06` — Pontos de entrada: inventário estático abaixo; conferir respostas, cabeçalhos e parâmetros em execução.
-- [/] **09:08** — `WSTG-v42-INFO-07` — Fluxos: mapa inicial abaixo; detalhar caminhos alternativos e concorrência.
-- [/] **09:08** — `WSTG-v42-INFO-10` — Arquitetura: mapa local abaixo; infraestrutura de produção ainda não definida.
+## Tasks
 
-## Arquitetura
+- [/] `WSTG-v42-INFO-06` — Pontos de entrada: inventário estático abaixo; conferir respostas, cabeçalhos e parâmetros em execução.
+- [/] `WSTG-v42-INFO-07` — Fluxos: mapa inicial abaixo; detalhar caminhos alternativos e concorrência.
+- [/] `WSTG-v42-INFO-10` — Arquitetura: mapa local abaixo; infraestrutura de produção ainda não definida.
+
+## Issues
+
+Nenhum problema confirmado por teste nesta etapa.
+
+## Evidence
+
+### WSTG-INFO-10 — Arquitetura
 
 API REST Fastify/TypeScript, porta 3333, CORS com credenciais para localhost:3000 e 127.0.0.1:3000. Cookie de sessão. PostgreSQL via Drizzle/pg; DATABASE_URL por ambiente (valor não coletado). Cinco módulos: auth, salons, services, professionals, scheduling. Entrada HTTP → presentation/routes → application/service → infrastructure/repository → banco. Evidências: app/api/src/server.ts, db/index.ts, package.json. Frontend e implantação fora desta etapa.
 
-## Pontos de entrada
+### WSTG-INFO-06 — Pontos de entrada
 
 Permissões abaixo são controles observados no código, não resultados de testes. S = sessão; A = administrador do salão; P = público. Parâmetros opcionais com ?.
 
@@ -45,9 +53,9 @@ Permissões abaixo são controles observados no código, não resultados de test
 
 Evidência: src/server.ts e src/modules/*/presentation/*.routes.ts; serviços application e scheduling.repository.ts. 28 rotas explícitas; métodos implícitos do framework e respostas reais ainda não inventariados.
 
-## Dados e limites de confiança
+### Dados relevantes para isolamento
 
-14 tabelas declaradas em src/db/schema.ts: users, sessions, salons, salon_settings, salon_memberships, customers, professionals, services, professional_services, working_hours, schedule_blocks, appointments, slot_holds, appointment_history, professional_invitations.
+15 tabelas declaradas em src/db/schema.ts: users, sessions, salons, salon_settings, salon_memberships, customers, professionals, services, professional_services, working_hours, schedule_blocks, appointments, slot_holds, appointment_history, professional_invitations.
 
 - users → sessions; users → salon_memberships → salons; professionals → membership; customers → users e salons (par único).
 - services → salons; professional_services liga profissionais e serviços; horários e bloqueios → profissionais.
@@ -55,15 +63,9 @@ Evidência: src/server.ts e src/modules/*/presentation/*.routes.ts; serviços ap
 - UUIDs, chaves estrangeiras, unicidade, índices e checks de preço/período observados no schema. Isolamento efetivo entre salões ainda precisa ser testado; não inferir proteção apenas das FKs.
 - Dados sensíveis: nome, email, telefone, hash de senha, hashes de sessão/convite/hold, agenda e histórico.
 
-## Fluxos principais
+### WSTG-INFO-07 — Fluxos
 
 - Cadastro/login → normalização de email → Argon2id → sessão aleatória de 32 bytes, SHA-256 no banco, validade de sete dias → cookie HttpOnly, SameSite=Lax, Secure em produção. Autenticação consulta sessão e expiração; logout remove sessão.
 - Salão → vínculo administrativo e configurações; serviços e profissionais usam vínculo para delimitar salão. Convite aleatório com hash e validade de 24h; aceitação autenticada.
 - Disponibilidade pública → hold temporário → confirmação autenticada; reagendamento usa token de hold e ID do agendamento. Repositório usa transações e locks; agenda filtra vínculo/propriedade; mudanças de status registram histórico.
 - Bloqueio administrativo → validação de profissional/salão → transação e verificação de conflitos.
-
-## Pendências de levantamento
-
-- Conferir todos os repositórios, caminhos de erro, transições, parâmetros efetivos, respostas e cabeçalhos em execução.
-- Confirmar inventário de rotas efetivamente registradas, limites de requisição, logs, TLS e infraestrutura de implantação quando disponível.
-- Mapear ameaças e classificar todos os requisitos ASVS níveis 1 e 2 com justificativa e evidência; nenhuma conformidade declarada nesta nota.
