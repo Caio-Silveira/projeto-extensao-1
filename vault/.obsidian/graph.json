@@ -1,6 +1,6 @@
 {
   "collapse-filter": true,
-  "search": "",
+  "search": "(-path:\"References/OWASP/WSTG-4.2/\" OR path:\"References/OWASP/WSTG-4.2/README.md\")",
   "showTags": false,
   "showAttachments": false,
   "hideUnresolved": false,
