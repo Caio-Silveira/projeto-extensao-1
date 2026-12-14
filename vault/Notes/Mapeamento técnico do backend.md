@@ -236,3 +236,23 @@ Fronteiras de confiança: cliente não confiável → API (schema, sessão e aut
 Evidência operacional: ss confirmou API 127.0.0.1:3333 e PostgreSQL 127.0.0.1:5432; docker compose ps confirmou postgres:18 ativo e publicação somente loopback. Node v22.23.3. Dependências declaradas em api/package.json. Volume persistente postgres_data. Credencial padrão do compose restrita ao desenvolvimento; produção exige credenciais próprias. DATABASE_URL não coletada. Apenas .env.example da API rastreado entre arquivos de ambiente consultados no Git.
 
 Sem proxy, TLS, domínio, infraestrutura de produção ou serviços externos identificados no escopo local consultado. Backup/restore, observabilidade, configuração de produção e análise de dependências permanecem para etapas próprias. Frontend não auditado. Mapa local concluído; nenhuma requisição manual adicional necessária para INFO-10.
+
+### Matriz WSTG-CONF v4.2
+
+Fonte: https://owasp.org/www-project-web-security-testing-guide/v42/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/
+
+| ID | Verificação local e critério |
+|---|---|
+| CONF-01 | Portas e exposição: somente loopback para API e banco; revisar produção posteriormente |
+| CONF-02 | Configuração Fastify, logs, dependências e segredos: sem exposição indevida identificada |
+| CONF-03 | Rotas de arquivos estáticos e extensões sensíveis: não servir arquivos privados |
+| CONF-04 | Arquivos antigos, backups e Git: sem artefatos sensíveis rastreados/expostos |
+| CONF-05 | Interfaces administrativas: inventariar e verificar proteção declarada |
+| CONF-06 | Métodos HTTP: reaproveitar evidências INFO-06 e revisar lacunas |
+| CONF-07 | HSTS: produção pendente |
+| CONF-08 | RIA cross-domain: não aplicável se confirmada ausência de Flash/Silverlight |
+| CONF-09 | Permissões locais: revisar acesso a arquivos sensíveis; produção pendente |
+| CONF-10 | Subdomain takeover: produção pendente |
+| CONF-11 | Cloud storage: não identificado; reavaliar na implantação |
+
+Sete revisões locais; inicialmente zero requisições manuais. Eventuais lacunas dinâmicas serão delimitadas antes da execução. Matriz de planejamento, não resultado de aprovação.
