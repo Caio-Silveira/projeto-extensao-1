@@ -3,7 +3,7 @@
 ## Tasks
 
 - `WSTG-v42-INFO-06` — Inventário local concluído; produção pendente.
-- [/] `WSTG-v42-INFO-07` — Fluxos: mapa inicial abaixo; detalhar caminhos alternativos e concorrência.
+- `WSTG-v42-INFO-07` — Mapeamento local concluído.
 - [/] `WSTG-v42-INFO-10` — Arquitetura: mapa local abaixo; infraestrutura de produção ainda não definida.
 
 ## Issues
@@ -216,3 +216,13 @@ Próxima etapa INFO-07: mapear caminhos e fluxos, incluindo alternativas, falhas
 | Bloqueio | Período futuro válido → lock → ADMIN do salão → verificar conflitos → inserir | Período inválido, profissional inacessível, agendamento/hold conflitante |
 
 Evidência: application/*.service.ts e infrastructure/*.repository.ts dos cinco módulos. Mapeamento estático; não comprova execução de todos os ramos. Revisar tratamento HTTP e pontos de concorrência restantes antes de encerrar INFO-07. Nenhuma nova requisição manual nesta análise.
+
+### INFO-07 — Encerramento do mapa local
+
+Tratamento HTTP: handlers dos cinco módulos convertem validação em 400, autenticação em 401, autorização em 403/404, conflitos de negócio em 409 e falhas inesperadas em 500 genérico. Mensagens variam por módulo. Agendamento também trata datas inválidas e cliente bloqueado.
+
+Concorrência: criação de salão transacional; aceitação de convite bloqueia convite e usuário; horários, hold, bloqueio e transições bloqueiam profissional; confirmação/reagendamento bloqueiam profissionais em ordem de ID e revalidam contexto. Histórico e alteração do agendamento na mesma transação.
+
+Pontos para verificação posterior: transition relê agendamento após bloquear profissional inicial, mas não verifica se profissional mudou durante espera (corrida com reagendamento); alterações de serviço/configurações não compartilham lock do profissional; cadastro e criação de salão têm consultas prévias sujeitas a concorrência. São hipóteses de revisão, não falhas reproduzidas. Transferir para testes de lógica de negócio/concorrência e tratamento de erros. Não confundir mapa concluído com segurança validada.
+
+Critérios de mapeamento local atendidos: fluxos principais, alternativas, acesso, transações, erros e concorrência. Nenhuma requisição manual adicional para INFO-07. Frontend e produção fora do mapa local atual.
