@@ -337,3 +337,7 @@ Execução local pelo usuário: 6 verificações aprovadas, zero falhas (identif
 ### IDNT-03 — Reteste complementar
 
 Usuário informou 4 verificações aprovadas e zero falhas: convite expirado, bloqueio de desativação com hold ativo e preservação do perfil e vínculo ativos. Seis cenários planejados cobertos, conforme resultados informados. Conferência complementar do banco, limpeza de dados fictícios e teste específico com agendamento ativo pendentes.
+
+### IDNT-03 — Encerramento local
+
+Dez verificações funcionais aprovadas conforme retorno do usuário. Conferência SQL confirmou dois vínculos e um profissional por salão fictício, estados de convite e coerência entre perfil e vínculo. Limpeza dos dois ambientes IDNT-03 e da conta IDNT-02 concluída conforme saída do terminal apresentada. Agendamento confirmado identificado por SQL; resposta HTTP de desativação nesse cenário específico não exercitada. Revisão local encerrada com essa ressalva.
