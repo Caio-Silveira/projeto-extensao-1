@@ -128,3 +128,12 @@ Revisão estática das 28 rotas explícitas (12 GET) e parâmetros declarados. F
 ### WSTG-INFO-06 — Correção CORS
 
 INFO-06 reaberta: N1 e N2 retornaram 204, mas CORS anunciava apenas GET, HEAD e POST. PATCH e PUT ausentes; Content-Type permitido. Ajustado src/server.ts para explicitar GET, HEAD, POST, PATCH, PUT e OPTIONS, preservando origens e credenciais. Reteste pendente.
+
+CORS validado: N1/N2 retornaram 204 com GET, HEAD, POST, PATCH, PUT e OPTIONS após ajuste. N3 retornou 204 sem Access-Control-Allow-Origin para origem não autorizada; Vary: Origin, Access-Control-Request-Headers não concede acesso.
+
+
+### WSTG-INFO-06 — Métodos HEAD
+
+HEAD O1–O12: operador relatou 200 em O1–O4, O6, O9–O11; 404 em O5, O7 e O8; 400 em O12. Todas as respostas sem corpo. Estado de autenticação durante a bateria não confirmado; resultados de rotas protegidas ainda inconclusivos quanto à autorização.
+
+O13 GET /auth/me: operador relatou resposta OK com user ID, indicando sessão autenticada no momento do diagnóstico. Isso não prova isoladamente que a mesma sessão estava ativa durante O1–O12; confirmar continuidade do cookie/sessão para interpretar os 200 em rotas protegidas.

@@ -1,5 +1,38 @@
-### N3 — CORS origem não autorizada
-OPTIONS http://localhost:3333/salons/settings
-Origin: https://example.invalid
-Access-Control-Request-Method: PATCH
-Access-Control-Request-Headers: content-type
+### O1 — HEAD /health
+HEAD http://localhost:3333/health
+
+### O2 — HEAD /db-health
+HEAD http://localhost:3333/db-health
+
+### O3 — HEAD /auth/me
+HEAD http://localhost:3333/auth/me
+
+### O4 — HEAD /salons/me
+HEAD http://localhost:3333/salons/me
+
+### O5 — HEAD /salons/test
+HEAD http://localhost:3333/salons/test
+
+### O6 — HEAD /services/
+HEAD http://localhost:3333/services/
+
+### O7 — HEAD /services/public/test
+HEAD http://localhost:3333/services/public/test
+
+### O8 — HEAD /professionals/public/test
+HEAD http://localhost:3333/professionals/public/test
+
+### O9 — HEAD /professionals/
+HEAD http://localhost:3333/professionals/
+
+### O10 — HEAD /scheduling/appointments/me
+HEAD http://localhost:3333/scheduling/appointments/me
+
+### O11 — HEAD /scheduling/agenda
+HEAD http://localhost:3333/scheduling/agenda
+
+### O12 — HEAD /scheduling/availability
+HEAD http://localhost:3333/scheduling/availability
+
+### O13 — Diagnosticar sessão atual
+GET http://localhost:3333/auth/me
