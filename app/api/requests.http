@@ -1,23 +1,31 @@
 @base = http://127.0.0.1:3333
 
-### J0 — Confirmar sessão do cliente B
+### L0 — Login cliente A
+# @prompt auditClientPassword
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"cliente-final-1412@example.com","password":"{{auditClientPassword}}"}
+
+### L1 — Confirmar identidade cliente A
 GET {{base}}/auth/me
 
-### J1 — Reservar horário disponível no salão fictício
-# @name isolationHold
-POST {{base}}/scheduling/holds
+### L2 — Tentar cancelar agendamento fictício do cliente B
+# @prompt appointmentBId
+PATCH {{base}}/scheduling/appointments/{{appointmentBId}}/status
 Content-Type: application/json
 
-{"salonSlug":"teste-a81201499e","serviceId":"4e26209b-c067-4913-971b-a8877738da88","date":"2026-12-15","startAt":"2026-12-15T12:00:00Z","professionalId":"fbb60483-cb52-472f-9877-875f3f17144c"}
+{"action":"CANCELLED"}
 
-### J2 — Confirmar agendamento do cliente B
-POST {{base}}/scheduling/appointments
+### L3 — Logout cliente A
+POST {{base}}/auth/logout
+
+### L4 — Login cliente B
+# @prompt secondClientPassword
+POST {{base}}/auth/login
 Content-Type: application/json
 
-{"token":"{{isolationHold.response.body.$.token}}"}
+{"email":"cliente-isolamento-b-1412@example.com","password":"{{secondClientPassword}}"}
 
-### J3 — Consultar agendamentos próprios do cliente B
+### L5 — Conferir que agendamento B permanece intacto
 GET {{base}}/scheduling/appointments/me
-
-### J4 — Consultar agenda do cliente B
-GET {{base}}/scheduling/agenda

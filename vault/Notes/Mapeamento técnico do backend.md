@@ -105,3 +105,7 @@ Conta fictícia: S1 sessão ativa 200; S2 logout 204; S3 reutilização explíci
 ### WSTG-INFO-06 — Isolamento entre clientes (início)
 
 Segundo cliente fictício cadastrado (201), identidade consultada (200), agendamentos próprios (200) sem registros; agenda sem registros visíveis. Disponibilidade retornou horários, incluindo 12:00–13:00. Resultados relatados pelo operador.
+
+Cliente B: hold 201, confirmação 201, agendamentos próprios 200 contendo exclusivamente Cliente Isolamento B, agenda 200 sem registros. Evidência relatada pelo operador.
+
+Cliente A: K0 logout 204, K2 identidade 200, K3 exibiu somente Cliente Teste Final (cancelado), K4 agenda vazia, K5 logout 204. K1 e códigos K3/K4 não informados explicitamente. Leitura própria isolada nas duas contas testadas; alteração de objetos alheios e isolamento entre salões ainda não verificados.
