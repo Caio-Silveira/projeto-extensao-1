@@ -2,7 +2,7 @@
 
 ## Tasks
 
-- [x] `WSTG-v42-INFO-06` — Inventário dos pontos de entrada do backend local concluído; testes aprofundados e produção fora deste encerramento.
+- [/] `WSTG-v42-INFO-06` — Reaberto para concluir verificações locais de CORS, métodos e parâmetros. Produção bloqueada.
 - [/] `WSTG-v42-INFO-07` — Fluxos: mapa inicial abaixo; detalhar caminhos alternativos e concorrência.
 - [/] `WSTG-v42-INFO-10` — Arquitetura: mapa local abaixo; infraestrutura de produção ainda não definida.
 
