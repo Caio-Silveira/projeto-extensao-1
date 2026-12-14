@@ -190,3 +190,5 @@ P15 POST /scheduling/holds com data inválida retornou 400 (“Dados inválidos.
 P18: startAt fora do formato date-time retornou 400 — Dados inválidos, conforme esperado.
 
 P19–P23 retornaram 400 conforme esperado: intervalo inválido, salão sem campos obrigatórios, preço negativo, bloqueio incompleto e token de reagendamento inválido.
+
+P24–P28 retornaram 400: duração zero, nome curto, modo de confirmação inválido, antecedência negativa e dia da semana inválido.
