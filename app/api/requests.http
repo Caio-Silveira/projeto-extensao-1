@@ -1,31 +1,75 @@
 @base = http://127.0.0.1:3333
 
-### L0 — Login cliente A
-# @prompt auditClientPassword
-POST {{base}}/auth/login
-Content-Type: application/json
-
-{"email":"cliente-final-1412@example.com","password":"{{auditClientPassword}}"}
-
-### L1 — Confirmar identidade cliente A
-GET {{base}}/auth/me
-
-### L2 — Tentar cancelar agendamento fictício do cliente B
-# @prompt appointmentBId
-PATCH {{base}}/scheduling/appointments/{{appointmentBId}}/status
-Content-Type: application/json
-
-{"action":"CANCELLED"}
-
-### L3 — Logout cliente A
+### M0 — Logout
 POST {{base}}/auth/logout
 
-### L4 — Login cliente B
-# @prompt secondClientPassword
+### M1 — Cadastrar administrador fictício a
+# @prompt auditPassword
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"name":"Admin Auditoria a","email":"admin-audit-a-1412@example.com","phone":"11900000000","password":"{{auditPassword}}"}
+
+### M2 — Criar salão fictício a
+POST {{base}}/salons
+Content-Type: application/json
+
+{"name":"Salão Auditoria a","slug":"audit-salon-a-1412","description":"Teste local","phone":"11900000000","address":"Endereço fictício","timezone":"America/Sao_Paulo"}
+
+### M3 — Criar serviço fictício a
+POST {{base}}/services
+Content-Type: application/json
+
+{"name":"Serviço Auditoria a","description":"Teste local","price":1000,"durationMinutes":60}
+
+### M4 — Listar serviços próprios a
+GET {{base}}/services
+
+### M5 — Logout A
+POST {{base}}/auth/logout
+
+### M6 — Cadastrar administrador fictício b
+# @prompt auditPassword
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"name":"Admin Auditoria b","email":"admin-audit-b-1412@example.com","phone":"11900000000","password":"{{auditPassword}}"}
+
+### M7 — Criar salão fictício b
+POST {{base}}/salons
+Content-Type: application/json
+
+{"name":"Salão Auditoria b","slug":"audit-salon-b-1412","description":"Teste local","phone":"11900000000","address":"Endereço fictício","timezone":"America/Sao_Paulo"}
+
+### M8 — Criar serviço fictício b
+POST {{base}}/services
+Content-Type: application/json
+
+{"name":"Serviço Auditoria b","description":"Teste local","price":1000,"durationMinutes":60}
+
+### M9 — Listar serviços próprios b
+GET {{base}}/services
+
+### M10 — Tentar alterar serviço A com sessão B
+# @prompt serviceAId
+PATCH {{base}}/services/{{serviceAId}}
+Content-Type: application/json
+
+{"price":2000}
+
+### M11 — Logout B
+POST {{base}}/auth/logout
+
+### M12 — Login A
+# @prompt auditPassword
 POST {{base}}/auth/login
 Content-Type: application/json
 
-{"email":"cliente-isolamento-b-1412@example.com","password":"{{secondClientPassword}}"}
+{"email":"admin-audit-a-1412@example.com","password":"{{auditPassword}}"}
 
-### L5 — Conferir que agendamento B permanece intacto
-GET {{base}}/scheduling/appointments/me
+### M13 — Verificar serviço A intacto
+GET {{base}}/services
+
+### M14 — Logout A
+POST {{base}}/auth/logout
+
