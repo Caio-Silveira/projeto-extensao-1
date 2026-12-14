@@ -97,3 +97,11 @@ B0 login 200; B1 agenda sem registros visíveis (status não informado nesta rod
 ### Cobertura parcial do inventário INFO-06
 
 Inventário local de 28 rotas explícitas, entradas estáticas e amostras de respostas, autenticação, cabeçalhos e métodos implícitos registrado. Conclusão limitada ao levantamento local, não à conformidade de segurança. Reutilização de sessão após logout, isolamento entre clientes/salões, cobertura completa de parâmetros e métodos implícitos e infraestrutura de produção devem ser verificadas antes de avançar, exceto infraestrutura de produção ainda indisponível.
+
+### WSTG-INFO-06 — Invalidação de sessão
+
+Conta fictícia: S1 sessão ativa 200; S2 logout 204; S3 reutilização explícita do cookie original 401. Resultado relatado pelo operador; token não coletado. Evidência favorável à invalidação da sessão testada. Isolamento e cobertura de entradas continuam pendentes.
+
+### WSTG-INFO-06 — Isolamento entre clientes (início)
+
+Segundo cliente fictício cadastrado (201), identidade consultada (200), agendamentos próprios (200) sem registros; agenda sem registros visíveis. Disponibilidade retornou horários, incluindo 12:00–13:00. Resultados relatados pelo operador.
