@@ -39,14 +39,15 @@ export const authService = {
       type: argon2.argon2id,
     });
 
-    const user = await authRepository.createUser({
-      name: data.name,
-      email,
-      phone: data.phone,
-      passwordHash,
-    });
+    const token = randomBytes(32).toString("hex");
+    const expiresAt = new Date(Date.now() + SESSION_DURATION);
 
-    return createSession(user.id);
+    await authRepository.register(
+      { name: data.name, email, phone: data.phone, passwordHash },
+      { tokenHash: hashToken(token), expiresAt },
+    );
+
+    return { token, expiresAt };
   },
 
   async login(email: string, password: string) {

@@ -9,14 +9,21 @@ export const authRepository = {
     return user;
   },
 
-  async createUser(data: typeof users.$inferInsert) {
-    const [user] = await db.insert(users).values(data).returning();
+  async register(
+    data: typeof users.$inferInsert,
+    session: Pick<typeof sessions.$inferInsert, "tokenHash" | "expiresAt">,
+  ) {
+    return db.transaction(async (tx) => {
+      const [user] = await tx
+        .insert(users)
+        .values(data)
+        .onConflictDoNothing({ target: users.email })
+        .returning({ id: users.id });
 
-    if (!user) {
-      throw new Error("USER_CREATION_FAILED");
-    }
+      if (!user) throw new Error("EMAIL_ALREADY_EXISTS");
 
-    return user;
+      await tx.insert(sessions).values({ ...session, userId: user.id });
+    });
   },
 
   async createSession(data: typeof sessions.$inferInsert) {
