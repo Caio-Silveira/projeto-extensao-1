@@ -186,3 +186,7 @@ P13 repetido com UUID correto retornou 200. Consulta read-only posterior ao Post
 ### WSTG-INFO-06 — Datas, UUIDs e enumerações de agendamento
 
 P15 POST /scheduling/holds com data inválida retornou 400 (“Dados inválidos.”); P16 GET /scheduling/availability com professionalId em formato UUID inválido retornou 400; P17 PATCH /scheduling/appointments/:id/status com action fora do enum retornou 400. Validados os schemas de date, UUID opcional e enum de status, sem mutação.
+
+P18: startAt fora do formato date-time retornou 400 — Dados inválidos, conforme esperado.
+
+P19–P23 retornaram 400 conforme esperado: intervalo inválido, salão sem campos obrigatórios, preço negativo, bloqueio incompleto e token de reagendamento inválido.

@@ -1,10 +1,29 @@
-### P18 — startAt em formato inválido na criação de hold (esperado 400)
-POST http://localhost:3333/scheduling/holds
+### P24 — Duração zero
+POST http://localhost:3333/services/
 Content-Type: application/json
 
-{
-  "salonSlug": "salon-teste",
-  "serviceId": "00000000-0000-4000-8000-000000000001",
-  "date": "2026-12-15",
-  "startAt": "amanha as dez"
-}
+{"name":"Teste","description":"Validação","price":1000,"durationMinutes":0}
+
+### P25 — Nome abaixo do limite
+POST http://localhost:3333/services/
+Content-Type: application/json
+
+{"name":"T","description":"Validação","price":1000,"durationMinutes":30}
+
+### P26 — Modo de confirmação inválido
+PATCH http://localhost:3333/salons/settings
+Content-Type: application/json
+
+{"confirmationMode":"INVALID"}
+
+### P27 — Antecedência negativa
+PATCH http://localhost:3333/salons/settings
+Content-Type: application/json
+
+{"cancellationNoticeMinutes":-1}
+
+### P28 — Dia da semana inválido
+PUT http://localhost:3333/professionals/00000000-0000-4000-8000-000000000001/working-hours
+Content-Type: application/json
+
+[{"dayOfWeek":"INVALID","startTime":"09:00","endTime":"10:00"}]
