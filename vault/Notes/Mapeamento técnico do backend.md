@@ -313,3 +313,7 @@ Cinco revisões locais planejadas. Reaproveitar evidências existentes; delimita
 ### IDNT-01 — Definição de papéis
 
 Enum membership_role contém ADMIN e PROFESSIONAL; cliente é vínculo separado customers, único por usuário/salão. Membership único por usuário; profissional vinculado unicamente ao membership. Atribuição ADMIN na criação de salão e PROFESSIONAL na aceitação de convite. Serviços internos verificam ADMIN. RN07/RN08/RN12 orientam escopo de cliente, administrador e profissional. Divergência documental: RN08 ainda menciona permissões adicionais individuais, não implementadas no MVP simplificado. Divergência corrigida em Regras de negócio (RN08/RN11) e Escopo do MVP; papéis fixos preservados. Autorização efetiva e isolamento serão testados em ATHZ. Revisão estática realizada; zero requisições.
+
+### IDNT-02 — Cadastro de usuários
+
+Revisão estática: cadastro global, e-mail normalizado trim/lowercase e UNIQUE no banco, Argon2id, conta sem atribuição de membership. Achados: precheck de e-mail não resolve concorrência (UNIQUE impede duplicação, mas erro pode virar 500); criação de usuário e sessão em operações separadas pode deixar conta criada sem sessão em caso de falha. Verificação de posse do e-mail/telefone não implementada; avaliar necessidade conforme risco e escopo, sem presumir identidade verificada. Resposta de e-mail existente será avaliada em IDNT-04. Revisão realizada, correções e testes pendentes.
