@@ -97,6 +97,32 @@ test("ATHN-03 integration", async (t) => {
       );
       assert.equal(results.filter(Boolean).length, 3);
     });
+    await t.test("progressive delays, cap and inactivity", async () => {
+      await seed("login", 100);
+      const identifier = hash(email);
+      for (const [previous, expected] of [
+        [4, 1],
+        [5, 2],
+        [6, 4],
+        [14, 900],
+      ] as const) {
+        await db.execute(
+          sql`UPDATE login_attempts SET failures=${previous}, last_failure_at=now(), locked_until=now()-interval '1 second' WHERE identifier=${identifier}`,
+        );
+        assert.equal((await login("WrongPassword")).statusCode, 401);
+        const row = (
+          await db.execute(
+            sql`SELECT extract(epoch from locked_until-last_failure_at) AS delay FROM login_attempts WHERE identifier=${identifier}`,
+          )
+        ).rows[0];
+        assert.equal(Number(row?.delay), expected);
+      }
+      await db.execute(
+        sql`UPDATE login_attempts SET last_failure_at=now()-interval '16 minutes', locked_until=now()-interval '1 minute' WHERE identifier=${identifier}`,
+      );
+      assert.equal((await login("WrongPassword")).statusCode, 401);
+      assert.equal(await count(), 1);
+    });
     await t.test("cleanup expired counters", async () => {
       await seed("login", 0, 86401);
       await seed("register", 0);
