@@ -384,3 +384,7 @@ Inspeção local de compose, código e migrations: nenhuma conta padrão de apli
 ### ATHN-03 — Bloqueio progressivo
 
 Modelo inspirado no Cognito aprovado: cinco falhas, atraso exponencial de 1 segundo até 900 segundos, tentativas bloqueadas não incrementam, sucesso ou 15 minutos desde última falha reiniciam contador. Tabela login_attempts com hash SHA-256 do e-mail normalizado, lock transacional advisory por identificador, sessão criada na mesma transação do sucesso. HTTP 429 durante bloqueio. Migration 0003 aplicada, TypeScript e Biome aprovados. Testes dinâmicos pendentes; proteção por IP/cadastro e política de expurgo de contadores ainda pendentes.
+
+### ATHN-03 — Reteste progressivo
+
+Usuário confirmou nove verificações aprovadas: concorrência, bloqueios de 1/2/4 segundos, HTTP 429, contador preservado durante bloqueio, expiração automática, teto de 900 segundos e reinício após inatividade. Períodos longos simulados por alteração temporal no banco fictício. Pendente: reinício após sucesso, limites por IP e cadastro, expurgo de contadores.
