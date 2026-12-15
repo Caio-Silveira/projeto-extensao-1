@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
+
 const url = process.env.TEST_DATABASE_URL;
 assert.ok(url);
 assert.equal(new URL(url).pathname, "/studio_muller_test");
@@ -51,7 +52,9 @@ try {
           operation,
           concurrency,
           requests: durations.length,
-          p95: Math.round(durations[Math.ceil(durations.length * 0.95) - 1]!),
+          p95: Math.round(
+            durations[Math.ceil(durations.length * 0.95) - 1] ?? 0,
+          ),
           rps: Number(
             ((durations.length * 1000) / (performance.now() - started)).toFixed(
               2,

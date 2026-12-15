@@ -414,3 +414,11 @@ Tabela auth_ip_buckets, chave SHA-256 de operação e IP, reposição contínua 
 ### ATHN-03 — Reteste Token Bucket
 
 Usuário confirmou 13 verificações aprovadas da função consumeIpToken: capacidades, independência, consumo, esgotamento, reposição simulada, concorrência e teto. Total acumulado 28. Integração HTTP 429, expurgo e limite de curto prazo pendentes. Usuário aceitou contabilização de todas as requisições de login com schema válido.
+
+### ATHN-03 — Evidências de integração e benchmark (2026-12-15)
+
+Banco isolado studio_muller_test. Suíte automatizada: 7 testes TAP aprovados, incluindo concorrência, bloqueio HTTP 429, expurgo, atrasos progressivos, capacidade e conta inexistente. Não equivale a 28 testes automatizados; 28 verificações anteriores foram manuais.
+
+Benchmark local via Fastify inject, três lotes por nível, 186 requisições, nenhuma resposta inesperada. Concorrência 1/2/4/8/16. Login: 7,76/16,68/25,91/27,49/27,11 req/s; p95 211/128/159/292/596 ms. Cadastro: 15,52/17,84/23,50/27,53/27,95 req/s; p95 79/113/187/291/571 ms. RSS observado 128–132 MB. Script scripts/auth-benchmark.ts; Biome e TypeScript aprovados após correção. Não representa capacidade de produção; amostra pequena, sem rede real.
+
+Proposta pendente: buckets adicionais por IP, login 8 tokens e cadastro 4 tokens, reposição em 60 segundos, consumo atômico com bucket de longo prazo. Implementação não confirmada por bloqueio da ferramenta. Regressão final e revisão de proxy confiável pendentes. ATHN-03 aberta.
