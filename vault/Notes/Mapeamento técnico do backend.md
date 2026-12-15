@@ -410,3 +410,7 @@ Proposta ainda não implementada: Token Bucket por IP e operação, capacidade i
 ### ATHN-03 — Token Bucket implementado
 
 Tabela auth_ip_buckets, chave SHA-256 de operação e IP, reposição contínua em 24h, lock advisory transacional por chave. AUTH_LOGIN_IP_CAPACITY=100 e AUTH_REGISTER_IP_CAPACITY=50, valores padrão configuráveis. HTTP 429 genérico. Nesta implementação todas as requisições com schema válido consomem token antes da autenticação, inclusive login bem-sucedido; divergência da proposta de contar apenas falhas, para limitar trabalho antes do Argon2. Revisar essa decisão com o usuário. IP obtido de request.ip sem confiar em cabeçalhos de proxy; configuração de proxy confiável pendente para produção. Migration 0004 aplicada, TypeScript e Biome aprovados. Testes dinâmicos, expurgo e limite de curto prazo pendentes.
+
+### ATHN-03 — Reteste Token Bucket
+
+Usuário confirmou 13 verificações aprovadas da função consumeIpToken: capacidades, independência, consumo, esgotamento, reposição simulada, concorrência e teto. Total acumulado 28. Integração HTTP 429, expurgo e limite de curto prazo pendentes. Usuário aceitou contabilização de todas as requisições de login com schema válido.
