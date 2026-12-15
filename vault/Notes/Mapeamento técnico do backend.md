@@ -345,3 +345,7 @@ Dez verificações funcionais aprovadas conforme retorno do usuário. Conferênc
 ### IDNT-04 — Enumeração de contas
 
 Login corrigido com hash Argon2id auxiliar para contas inexistentes; contas inativas também passam pela verificação. TypeScript e Biome aprovados. Reteste local: 20 medições por grupo, HTTP 401 e mensagem idêntica, média e mediana arredondadas de 47 ms em ambos. Evidência amostral, não garantia de tempo constante. Cadastro ainda revela existência via HTTP 409; decisão de produto pendente. Conta fictícia idnt04-9a9207c6-aec4-494e-b1f9-39975213ef1e@example.invalid pendente de limpeza.
+
+### IDNT-04 — Decisão e encerramento local
+
+Decisão aprovada pelo responsável pelo produto: manter HTTP 409 e mensagem de e-mail já cadastrado no MVP, priorizando simplicidade do cadastro. A recomendação OWASP de respostas genéricas inclui conteúdo, status HTTP e diferenças temporais. Risco residual aceito: confirmação individual de existência de conta, potencial phishing e tentativas direcionadas; não implica acesso à conta nem identificação do salão. Rate limiting será implementado e testado na revisão de autenticação, como mitigação de enumeração automatizada, sem eliminar o risco individual. Verificação de posse de contato e resposta genérica no cadastro ficam para reavaliação conforme risco. Referência: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#authentication-and-error-messages . Revisão IDNT-04 encerrada com risco residual explícito; limpeza da conta fictícia pendente.
