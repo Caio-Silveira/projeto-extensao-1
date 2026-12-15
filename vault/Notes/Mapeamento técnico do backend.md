@@ -341,3 +341,7 @@ Usuário informou 4 verificações aprovadas e zero falhas: convite expirado, bl
 ### IDNT-03 — Encerramento local
 
 Dez verificações funcionais aprovadas conforme retorno do usuário. Conferência SQL confirmou dois vínculos e um profissional por salão fictício, estados de convite e coerência entre perfil e vínculo. Limpeza dos dois ambientes IDNT-03 e da conta IDNT-02 concluída conforme saída do terminal apresentada. Agendamento confirmado identificado por SQL; resposta HTTP de desativação nesse cenário específico não exercitada. Revisão local encerrada com essa ressalva.
+
+### IDNT-04 — Enumeração de contas
+
+Login corrigido com hash Argon2id auxiliar para contas inexistentes; contas inativas também passam pela verificação. TypeScript e Biome aprovados. Reteste local: 20 medições por grupo, HTTP 401 e mensagem idêntica, média e mediana arredondadas de 47 ms em ambos. Evidência amostral, não garantia de tempo constante. Cadastro ainda revela existência via HTTP 409; decisão de produto pendente. Conta fictícia idnt04-9a9207c6-aec4-494e-b1f9-39975213ef1e@example.invalid pendente de limpeza.
