@@ -392,3 +392,17 @@ Usuário confirmou nove verificações aprovadas: concorrência, bloqueios de 1/
 ### ATHN-03 — Reinício após autenticação
 
 Usuário confirmou seis verificações aprovadas: cadastro fictício, quatro falhas, login válido, contador zerado, nova falha HTTP 401 e contador reiniciado em um. Total acumulado: 15 verificações aprovadas. Pendentes: limites por IP e cadastro, expurgo dos contadores.
+
+### ATHN-03 — Fundamentação dos limites
+
+Fontes oficiais consultadas em 2026-12-15:
+
+- OWASP WSTG 4.2: [[03-Testing_for_Weak_Lock_Out_Mechanism]] — faixas de referência, não requisitos numéricos universais.
+- [Amazon Cognito — autenticação](https://docs.aws.amazon.com/pt_br/cognito/latest/developerguide/authentication.html): cinco falhas, atraso exponencial, teto aproximado de 15 minutos. Nossa adaptação reinicia após 15 minutos desde a última falha contabilizada, enquanto a AWS descreve ausência de tentativas por 15 minutos.
+- [Auth0 — valores padrão](https://support.auth0.com/center/s/article/Default-values-for-Suspicious-IP-Throttling): 100 tentativas de login e 50 de cadastro por dia por IP.
+- [Auth0 — reposição](https://support.auth0.com/center/s/article/Suspicious-IP-Throttling): capacidade e taxa de reposição independentes; exemplo de 100 por dia.
+- [Auth0 — contagem de falhas](https://support.auth0.com/center/s/article/failure-to-block-ip-after-100-login-breaches): limitação de falhas de login e cadastro.
+- [Firebase Authentication — limites](https://firebase.google.com/docs/auth/limits?hl=pt-BR): 100 novas contas por hora por IP; métrica distinta de falhas.
+- [OWASP — Bot Management and Anti-Automation](https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet.html): referência complementar para revisão dos controles.
+
+Proposta ainda não implementada: Token Bucket por IP e operação, capacidade inicial 100/50, reposição de 100/50 por 24h (864/1728 segundos por token). Não equivale a teto rígido diário. Contabilizar todos os cadastros válidos é adaptação própria, mais restritiva que contar apenas falhas. Auth0 escolhido pela documentação explícita de limites e reposição; Firebase usa outra métrica e Cognito fundamenta o bloqueio por conta. Sem estimativa de demanda, usar baseline configurável e revisar por benchmarking e métricas de bloqueio indevido, especialmente IPs compartilhados. Limite de curto prazo ainda não definido. Nenhum fornecedor contratado.
