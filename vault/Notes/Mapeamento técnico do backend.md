@@ -357,3 +357,22 @@ E-mail global como identificador, formato validado, limite de 254 caracteres, no
 ### Encerramento da revisão IDNT local
 
 Cinco revisões concluídas no escopo local, com ressalvas registradas nas respectivas seções. Rate limiting, limpeza de contas fictícias IDNT-04/05 e avaliação de verificação de contato permanecem pendentes.
+
+### Matriz WSTG-ATHN v4.2
+
+Fonte: https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/04-Authentication_Testing/
+
+| ID | Revisão | Escopo |
+|---|---|---|
+| 01 | Transporte criptografado | Produção: HTTPS |
+| 02 | Credenciais padrão | Local: revisar contas e configuração |
+| 03 | Proteção contra tentativas repetidas | Local: rate limiting e reteste |
+| 04 | Bypass de autenticação | Local: sessões inválidas, expiradas e usuários inativos |
+| 05 | Lembrar senha | Não identificado; confirmar ausência |
+| 06 | Cache do navegador | Local: cabeçalhos da API; navegador na fase frontend |
+| 07 | Política de senha | Local: regras e limites |
+| 08 | Perguntas de segurança | Não identificado |
+| 09 | Alteração e recuperação de senha | Não implementado; lacuna de produto |
+| 10 | Canais alternativos | Não identificado |
+
+Cinco revisões locais planejadas (02, 03, 04, 06, 07); uma de produção e quatro sem funcionalidade identificada, incluindo lacuna de recuperação. Reaproveitar evidências anteriores. Definir quantidade de verificações por revisão antes da execução.
