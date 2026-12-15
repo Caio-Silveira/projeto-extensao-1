@@ -1,6 +1,8 @@
 import type { FastifyError, FastifyInstance } from "fastify";
 import { authService } from "../application/auth.service.js";
 
+import { consumeIpToken } from "../infrastructure/ip-limit.js";
+
 const registerSchema = {
   body: {
     type: "object",
@@ -35,7 +37,7 @@ export async function authRoutes(app: FastifyInstance) {
       });
     }
 
-    if (error.message === "LOGIN_LOCKED") {
+    if (error.message === "LOGIN_LOCKED" || error.message === "IP_LIMIT") {
       return reply
         .code(429)
         .send({ message: "Muitas tentativas. Tente novamente mais tarde." });
@@ -68,6 +70,8 @@ export async function authRoutes(app: FastifyInstance) {
       password: string;
     };
   }>("/register", { schema: registerSchema }, async (request, reply) => {
+    if (!(await consumeIpToken("register", request.ip)))
+      throw new Error("IP_LIMIT");
     const session = await authService.register(request.body);
 
     return reply
@@ -88,6 +92,8 @@ export async function authRoutes(app: FastifyInstance) {
       password: string;
     };
   }>("/login", { schema: loginSchema }, async (request, reply) => {
+    if (!(await consumeIpToken("login", request.ip)))
+      throw new Error("IP_LIMIT");
     const { email, password } = request.body;
     const session = await authService.login(email, password);
 

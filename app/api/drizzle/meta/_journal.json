@@ -29,6 +29,13 @@
       "when": 1797359539084,
       "tag": "0003_login_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797362545298,
+      "tag": "0004_auth_ip_buckets",
+      "breakpoints": true
     }
   ]
 }
