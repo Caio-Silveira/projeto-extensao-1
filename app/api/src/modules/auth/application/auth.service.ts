@@ -2,6 +2,10 @@ import { createHash, randomBytes } from "node:crypto";
 import argon2 from "argon2";
 import { authRepository } from "../infrastructure/auth.repository.js";
 
+const dummyPasswordHash = argon2.hash(randomBytes(32).toString("hex"), {
+  type: argon2.argon2id,
+});
+
 const SESSION_DURATION = 7 * 24 * 60 * 60 * 1000;
 
 function hashToken(token: string) {
@@ -55,13 +59,12 @@ export const authService = {
       email.trim().toLowerCase(),
     );
 
-    if (!user?.active) {
-      throw new Error("INVALID_CREDENTIALS");
-    }
+    const valid = await argon2.verify(
+      user?.passwordHash ?? (await dummyPasswordHash),
+      password,
+    );
 
-    const valid = await argon2.verify(user.passwordHash, password);
-
-    if (!valid) {
+    if (!user?.active || !valid) {
       throw new Error("INVALID_CREDENTIALS");
     }
 
