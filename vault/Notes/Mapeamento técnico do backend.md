@@ -349,3 +349,11 @@ Login corrigido com hash Argon2id auxiliar para contas inexistentes; contas inat
 ### IDNT-04 — Decisão e encerramento local
 
 Decisão aprovada pelo responsável pelo produto: manter HTTP 409 e mensagem de e-mail já cadastrado no MVP, priorizando simplicidade do cadastro. A recomendação OWASP de respostas genéricas inclui conteúdo, status HTTP e diferenças temporais. Risco residual aceito: confirmação individual de existência de conta, potencial phishing e tentativas direcionadas; não implica acesso à conta nem identificação do salão. Rate limiting será implementado e testado na revisão de autenticação, como mitigação de enumeração automatizada, sem eliminar o risco individual. Verificação de posse de contato e resposta genérica no cadastro ficam para reavaliação conforme risco. Referência: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#authentication-and-error-messages . Revisão IDNT-04 encerrada com risco residual explícito; limpeza da conta fictícia pendente.
+
+### IDNT-05 — Política de identificadores
+
+E-mail global como identificador, formato validado, limite de 254 caracteres, normalização para minúsculas e restrição UNIQUE. Concorrência coberta na IDNT-02. Usuário confirmou quatro verificações aprovadas: cadastro válido, duplicidade com maiúsculas, login com maiúsculas e rejeição de formato inválido. Sem alterações de código. Limpeza da conta fictícia pendente; posse do contato não verificada.
+
+### Encerramento da revisão IDNT local
+
+Cinco revisões concluídas no escopo local, com ressalvas registradas nas respectivas seções. Rate limiting, limpeza de contas fictícias IDNT-04/05 e avaliação de verificação de contato permanecem pendentes.
