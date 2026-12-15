@@ -376,3 +376,7 @@ Fonte: https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/04-Authent
 | 10 | Canais alternativos | Não identificado |
 
 Cinco revisões locais planejadas (02, 03, 04, 06, 07); uma de produção e quatro sem funcionalidade identificada, incluindo lacuna de recuperação. Reaproveitar evidências anteriores. Definir quantidade de verificações por revisão antes da execução.
+
+### ATHN-02 — Credenciais padrão
+
+Inspeção local de compose, código e migrations: nenhuma conta padrão de aplicação identificada; banco contém 11 usuários, dois com domínio fictício example.invalid. PostgreSQL usa credenciais padrão postgres/postgres no Compose de desenvolvimento, porta restrita a 127.0.0.1. Risco local registrado; substituir credenciais e restringir acesso antes de produção. Não foram realizadas tentativas de login com senhas padrão nem verificação exaustiva de senhas existentes. Revisão estática local concluída com ressalva de infraestrutura.
