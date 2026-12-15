@@ -388,3 +388,7 @@ Modelo inspirado no Cognito aprovado: cinco falhas, atraso exponencial de 1 segu
 ### ATHN-03 — Reteste progressivo
 
 Usuário confirmou nove verificações aprovadas: concorrência, bloqueios de 1/2/4 segundos, HTTP 429, contador preservado durante bloqueio, expiração automática, teto de 900 segundos e reinício após inatividade. Períodos longos simulados por alteração temporal no banco fictício. Pendente: reinício após sucesso, limites por IP e cadastro, expurgo de contadores.
+
+### ATHN-03 — Reinício após autenticação
+
+Usuário confirmou seis verificações aprovadas: cadastro fictício, quatro falhas, login válido, contador zerado, nova falha HTTP 401 e contador reiniciado em um. Total acumulado: 15 verificações aprovadas. Pendentes: limites por IP e cadastro, expurgo dos contadores.
