@@ -33,6 +33,13 @@ export const users = pgTable("users", {
   active: boolean("active").notNull().default(true),
 });
 
+export const loginAttempts = pgTable("login_attempts", {
+  identifier: text("identifier").primaryKey(),
+  failures: integer("failures").notNull().default(0),
+  lastFailureAt: timestamp("last_failure_at", { withTimezone: true }),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+});
+
 export const sessions = pgTable(
   "sessions",
   {

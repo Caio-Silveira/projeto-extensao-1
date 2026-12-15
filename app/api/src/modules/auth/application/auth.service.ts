@@ -12,19 +12,6 @@ function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-async function createSession(userId: string) {
-  const token = randomBytes(32).toString("hex");
-  const expiresAt = new Date(Date.now() + SESSION_DURATION);
-
-  await authRepository.createSession({
-    userId,
-    tokenHash: hashToken(token),
-    expiresAt,
-  });
-
-  return { token, expiresAt };
-}
-
 export const authService = {
   async register(data: {
     name: string;
@@ -55,20 +42,19 @@ export const authService = {
   },
 
   async login(email: string, password: string) {
-    const user = await authRepository.findUserByEmail(
-      email.trim().toLowerCase(),
+    const normalized = email.trim().toLowerCase();
+    const token = randomBytes(32).toString("hex");
+    const expiresAt = new Date(Date.now() + SESSION_DURATION);
+    const result = await authRepository.attemptLogin(
+      normalized,
+      hashToken(normalized),
+      async (hash) =>
+        argon2.verify(hash ?? (await dummyPasswordHash), password),
+      { tokenHash: hashToken(token), expiresAt },
     );
-
-    const valid = await argon2.verify(
-      user?.passwordHash ?? (await dummyPasswordHash),
-      password,
-    );
-
-    if (!user?.active || !valid) {
-      throw new Error("INVALID_CREDENTIALS");
-    }
-
-    return createSession(user.id);
+    if (result === "LOCKED") throw new Error("LOGIN_LOCKED");
+    if (result !== "SUCCESS") throw new Error("INVALID_CREDENTIALS");
+    return { token, expiresAt };
   },
 
   async authenticate(token: string) {

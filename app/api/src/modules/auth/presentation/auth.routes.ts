@@ -35,6 +35,12 @@ export async function authRoutes(app: FastifyInstance) {
       });
     }
 
+    if (error.message === "LOGIN_LOCKED") {
+      return reply
+        .code(429)
+        .send({ message: "Muitas tentativas. Tente novamente mais tarde." });
+    }
+
     if (error.message === "INVALID_CREDENTIALS") {
       return reply.code(401).send({
         message: "E-mail ou senha inválidos.",

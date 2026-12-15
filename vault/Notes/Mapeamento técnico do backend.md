@@ -380,3 +380,7 @@ Cinco revisões locais planejadas (02, 03, 04, 06, 07); uma de produção e quat
 ### ATHN-02 — Credenciais padrão
 
 Inspeção local de compose, código e migrations: nenhuma conta padrão de aplicação identificada; banco contém 11 usuários, dois com domínio fictício example.invalid. PostgreSQL usa credenciais padrão postgres/postgres no Compose de desenvolvimento, porta restrita a 127.0.0.1. Risco local registrado; substituir credenciais e restringir acesso antes de produção. Não foram realizadas tentativas de login com senhas padrão nem verificação exaustiva de senhas existentes. Revisão estática local concluída com ressalva de infraestrutura.
+
+### ATHN-03 — Bloqueio progressivo
+
+Modelo inspirado no Cognito aprovado: cinco falhas, atraso exponencial de 1 segundo até 900 segundos, tentativas bloqueadas não incrementam, sucesso ou 15 minutos desde última falha reiniciam contador. Tabela login_attempts com hash SHA-256 do e-mail normalizado, lock transacional advisory por identificador, sessão criada na mesma transação do sucesso. HTTP 429 durante bloqueio. Migration 0003 aplicada, TypeScript e Biome aprovados. Testes dinâmicos pendentes; proteção por IP/cadastro e política de expurgo de contadores ainda pendentes.
