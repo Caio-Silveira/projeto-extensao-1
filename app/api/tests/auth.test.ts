@@ -123,6 +123,51 @@ test("ATHN-03 integration", async (t) => {
       assert.equal((await login("WrongPassword")).statusCode, 401);
       assert.equal(await count(), 1);
     });
+    await t.test("bucket capacity and missing account", async () => {
+      const tokens = async (op: string) =>
+        Number(
+          (
+            await db.execute(
+              sql`SELECT tokens FROM auth_ip_buckets WHERE key=${key(op)}`,
+            )
+          ).rows[0]?.tokens,
+        );
+      await seed("login", 100, 172800);
+      await seed("register", 50, 172800);
+      assert.equal(await consumeIpToken("login", ip), true);
+      assert.equal(await tokens("login"), 99);
+      assert.equal(await consumeIpToken("register", ip), true);
+      assert.equal(await tokens("register"), 49);
+      assert.equal(await tokens("login"), 99);
+      const missing = `missing-${randomUUID()}@example.invalid`;
+      try {
+        const results = await Promise.all(
+          Array.from({ length: 5 }, () =>
+            app.inject({
+              method: "POST",
+              url: "/auth/login",
+              remoteAddress: ip,
+              payload: { email: missing, password: "WrongPassword" },
+            }),
+          ),
+        );
+        assert.ok(results.every((r) => r.statusCode === 401));
+        assert.equal(
+          Number(
+            (
+              await db.execute(
+                sql`SELECT failures FROM login_attempts WHERE identifier=${hash(missing)}`,
+              )
+            ).rows[0]?.failures,
+          ),
+          5,
+        );
+      } finally {
+        await db.execute(
+          sql`DELETE FROM login_attempts WHERE identifier=${hash(missing)}`,
+        );
+      }
+    });
     await t.test("cleanup expired counters", async () => {
       await seed("login", 0, 86401);
       await seed("register", 0);
