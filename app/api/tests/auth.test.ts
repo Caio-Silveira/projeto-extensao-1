@@ -44,8 +44,12 @@ test("ATHN-03 integration", async (t) => {
         password: "ValidPassword123!",
       },
     });
+  const shortKey = (op: string) => hash(`short:${op}:${ip}`);
   const key = (op: string) => hash(`${op}:${ip}`);
   const seed = async (op: string, tokens: number, age = 0) => {
+    await db.execute(
+      sql`DELETE FROM auth_ip_buckets WHERE key=${shortKey(op)}`,
+    );
     await db.execute(
       sql`INSERT INTO auth_ip_buckets (key,tokens,updated_at) VALUES (${key(op)},${tokens},now() - ${age} * interval '1 second') ON CONFLICT (key) DO UPDATE SET tokens=excluded.tokens,updated_at=excluded.updated_at`,
     );
@@ -70,6 +74,7 @@ test("ATHN-03 integration", async (t) => {
       assert.equal(await count(), 0);
     });
     await t.test("concurrent failures and expiry", async () => {
+      await seed("login", 100);
       const results = await Promise.all(
         Array.from({ length: 5 }, () => login("WrongPassword")),
       );
@@ -168,6 +173,33 @@ test("ATHN-03 integration", async (t) => {
         );
       }
     });
+    await t.test("short bucket atomic consumption and refill", async () => {
+      await seed("login", 100);
+      await seed("register", 50);
+      const results = await Promise.all(
+        Array.from({ length: 12 }, () => consumeIpToken("login", ip)),
+      );
+      assert.equal(results.filter(Boolean).length, 8);
+      const remaining = async () =>
+        Number(
+          (
+            await db.execute(
+              sql`SELECT tokens FROM auth_ip_buckets WHERE key=${key("login")}`,
+            )
+          ).rows[0]?.tokens,
+        );
+      const before = await remaining();
+      assert.equal(await consumeIpToken("login", ip), false);
+      assert.equal(await remaining(), before);
+      await db.execute(
+        sql`UPDATE auth_ip_buckets SET updated_at=now()-interval '8 seconds' WHERE key=${shortKey("login")}`,
+      );
+      assert.equal(await consumeIpToken("login", ip), true);
+      const registrations = await Promise.all(
+        Array.from({ length: 6 }, () => consumeIpToken("register", ip)),
+      );
+      assert.equal(registrations.filter(Boolean).length, 4);
+    });
     await t.test("cleanup expired counters", async () => {
       await seed("login", 0, 86401);
       await seed("register", 0);
@@ -203,7 +235,7 @@ test("ATHN-03 integration", async (t) => {
       sql`DELETE FROM login_attempts WHERE identifier=${hash(email)}`,
     );
     await db.execute(
-      sql`DELETE FROM auth_ip_buckets WHERE key IN (${key("login")},${key("register")})`,
+      sql`DELETE FROM auth_ip_buckets WHERE key IN (${key("login")},${key("register")},${shortKey("login")},${shortKey("register")})`,
     );
     await db.$client.end();
   }

@@ -422,3 +422,7 @@ Banco isolado studio_muller_test. Suíte automatizada: 7 testes TAP aprovados, i
 Benchmark local via Fastify inject, três lotes por nível, 186 requisições, nenhuma resposta inesperada. Concorrência 1/2/4/8/16. Login: 7,76/16,68/25,91/27,49/27,11 req/s; p95 211/128/159/292/596 ms. Cadastro: 15,52/17,84/23,50/27,53/27,95 req/s; p95 79/113/187/291/571 ms. RSS observado 128–132 MB. Script scripts/auth-benchmark.ts; Biome e TypeScript aprovados após correção. Não representa capacidade de produção; amostra pequena, sem rede real.
 
 Proposta pendente: buckets adicionais por IP, login 8 tokens e cadastro 4 tokens, reposição em 60 segundos, consumo atômico com bucket de longo prazo. Implementação não confirmada por bloqueio da ferramenta. Regressão final e revisão de proxy confiável pendentes. ATHN-03 aberta.
+
+### ATHN-03 — Limites de curto prazo e regressão
+
+Aprovados pelo usuário: login 8 e cadastro 4 tokens por 60 segundos, além de 100/50 por 24h. Capacidades e períodos configuráveis em .env.example. Duas chaves por operação/IP, consumo atômico sob o mesmo lock transacional; se um bucket negar, nenhum é debitado. Expurgo usa o maior período configurado. Sem migration ou dependência nova. Biome, TypeScript e regressão no banco studio_muller_test aprovados: 8 testes TAP, zero falhas, 3,70 s. Novo cenário verifica concorrência, ausência de débito parcial e reposição curta. Proxy confiável e ajuste por métricas de produção permanecem pendentes. Benchmark anterior é local e não comprova capacidade de produção.
